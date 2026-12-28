@@ -27,13 +27,12 @@ from typing import Any, Callable
 import numpy as np
 from PIL import Image
 
-from .config import APP_ROOT, EngineConfig
+from .config import DEFAULT_PROFILE_DIR, EngineConfig
 from .screen_capture import CapturedFrame
 from .win32_input import WindowRect
 
 IS_WINDOWS = sys.platform == "win32"
 DEFAULT_CLOUD_URL = "https://sr.mihoyo.com/cloud/"
-DEFAULT_PROFILE_DIR = APP_ROOT / "browser_profile"
 
 # Playwright keyboard key name normalization (RIL key -> Playwright key)
 PW_KEY_MAP: dict[str, str] = {

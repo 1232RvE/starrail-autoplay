@@ -1,6 +1,10 @@
 # ✦ 星穹瞬行 · StarRail FlashCUA
 
-参考 CMU L3 Lab 开源项目 **[FlashCUA](https://github.com/Pranjal2041/FlashCUA)** 与 **OpenAI Skydive** 的实时视觉桌面操控架构，为 Windows 平台打造的《崩坏：星穹铁道》全自动 AI 操作软件。
+[![License: MITNC (No Claude)](https://img.shields.io/badge/License-MITNC%20(No%20Claude)-gold.svg)](LICENSE)
+[![Platform: Windows 10/11](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-blue.svg)](#快速安装与上手)
+[![HSR: v4.8 Ready](https://img.shields.io/badge/Honkai%3A%20Star%20Rail-v4.8%20Ready-purple.svg)](#核心特性源自-flashcua--skydive)
+
+参考 CMU L3 Lab 开源项目 **[FlashCUA](https://github.com/Pranjal2041/FlashCUA)** 与 **OpenAI Skydive** 的实时视觉桌面操控架构，为 Windows 平台打造的《崩坏：星穹铁道》全自动 AI 操作软件（带完整图形界面 UI + 一键安装向导 `Setup.exe`）。
 
 > 本软件为纯视觉 GUI 计算机操作代理（Computer-Use Agent）：只通过截屏读取画面并模拟标准鼠标/键盘输入，**不读取游戏内存、不注入 DLL、不修改游戏文件**。请遵守游戏用户协议并妥善保护账号安全。
 
@@ -43,26 +47,41 @@
 
 ---
 
-## 快速上手
+## 快速安装与上手
 
-### 1. 启动软件
-- **推荐**：双击 **`启动_管理员模式.bat`**（因为《崩坏：星穹铁道》以管理员权限运行，Windows UIPI 安全机制要求操控软件也具备管理员权限才能发送键鼠输入）。
-- 仅测试 UI 或干跑演练：可直接双击 **`启动_星穹瞬行.bat`**，或在终端运行：
-  ```powershell
-  .\.venv\Scripts\python.exe main.py
-  ```
+### 方式一：直接安装 Windows Setup 安装包（推荐，开箱即用带完整 UI）
+1. 前往本仓库 **[Releases](https://github.com/1232RvE/starrail-autoplay/releases)** 页面下载 **`StarRailFlashCUA_Setup.exe`**。
+2. 双击运行安装向导，阅读并同意 **MITNC (No Claude)** 协议，选择安装路径并勾选「创建桌面快捷方式」。
+3. 点击桌面图标 **「星穹瞬行 StarRail FlashCUA」** 即可启动图形界面（配置、提示词与内置浏览器登录态自动保存在 `%LOCALAPPDATA%\StarRailFlashCUA`，重装或升级不会丢失）。
+   - 使用 **🌐 内置云游戏浏览器模式**（默认）无需管理员权限，自动调用系统自带 Edge/Chrome 后台零弹窗运行《云·星穹铁道》。
+   - 如需操控本地 PC 客户端 `StarRail.exe`，右键快捷方式选择 **「以管理员身份运行」**，或在软件内点击「以管理员身份重启」。
 
-### 2. 配置视觉大模型 (VLM)
+### 方式二：从源码运行 / 自行打包 Setup 安装包
+```powershell
+# 1. 创建虚拟环境并安装依赖
+python -m venv .venv
+.\.venv\Scripts\pip.exe install -r requirements.txt
+
+# 2. 启动图形界面
+.\.venv\Scripts\python.exe main.py
+
+# 3. 如需自行打包 EXE 与 Windows Setup 安装程序（需本机已安装 Inno Setup 6）
+.\.venv\Scripts\pip.exe install pyinstaller
+.\.venv\Scripts\python.exe scripts\build_setup.py
+# 生成文件：release\StarRailFlashCUA_Setup.exe
+```
+
+### 配置视觉大模型 (VLM)
 打开 **「⚙ AI 与引擎配置」** 标签页：
-- 选择服务商预设：**通义千问 Qwen-VL (DashScope)** / **硅基流动** / **OpenAI 兼容 & New-API 中转站** / **OpenRouter** / **Google Gemini** / **本地 vLLM / Ollama**。
-- 填入 `API Key`（本地部署可留空）并点击 **「🔌 测试 AI 连接」**。
+- 选择服务商预设：**DeepSeek 官方 (`deepseek-flash` 原生视觉极速 · 推荐)** / **通义千问 Qwen-VL (DashScope)** / **硅基流动** / **OpenAI 兼容 & New-API 中转站** / **OpenRouter** / **Google Gemini** / **本地 vLLM / Ollama**。
+- 填入你自己的 `API Key`（仅保存在本机，永不上传；本地部署可留空）并点击 **「🔌 测试 AI 连接」**。
 - **坐标模式建议**：
-  - Qwen-VL / GPT-4o / 本地 FlashCUA：选择 `1280×720 像素坐标`
+  - DeepSeek / Qwen-VL / GPT-4o / 本地 FlashCUA：选择 `1280×720 像素坐标`
   - Gemini 2.5 Flash / Pro：选择 `0..999 归一化网格`
 
-### 3. 启动自动化任务
-- 打开《崩坏：星穹铁道》并进入游戏主界面（建议窗口化或无边框窗口，分辨率 16:9 如 `1920×1080` 或 `1280×720`）。
-- 在 **「🚀 任务中心」** 填写刷本目标（如某个侵蚀隧洞或拟造花萼），点击任意任务卡片的 **「▶ 立即运行」** 或加入 **一条龙队列** 一键启动！
+### 启动自动化任务
+- **内置云游戏模式（默认）**：切到 **「🌐 内置云游戏浏览器」** 点击「启动内置云游戏浏览器」，在应用内画布登录《云·星穹铁道》并进入游戏，然后回 **「🚀 任务中心」** 点击任意任务卡片 **「▶ 立即运行」** 或启动 **「一键自动进游 + 一条龙队列」**。
+- **本地客户端模式**：打开《崩坏：星穹铁道》并切到 16:9 窗口化/无边框（如 `1920×1080` 或 `1280×720`），在「⚙ AI 与引擎配置」切换为「本地 PC 客户端模式」。
 - 也可以随时在屏幕顶部的 **Skydive 悬浮胶囊** 中直接输入一句自然语言并按回车指挥 AI。
 
 ---
@@ -73,4 +92,13 @@
 | --- | --- |
 | `F12` | 全局急停（立即中止 AI 并释放所有按键） |
 | `Ctrl + Shift + X` | 备用全局急停热键 |
-| 拖动鼠标 > 140px | 自动触发「人工接管暂停」（可在设置中开关） |
+| 拖动鼠标 > 140px | 自动触发「人工接管暂停」（本地客户端模式，可在设置中开关） |
+
+---
+
+## 开源协议 · License
+
+本项目采用 **[MITNC (No Claude) License](LICENSE)** 发布：
+- **允许非商业用途**：个人学习、研究、修改与非商业分发均可免费使用（需保留版权与本协议声明）。
+- **禁止商业用途 (NC)**：未经版权方书面许可，禁止用于任何商业用途、收费代肝/托管/SaaS 服务、打包进商业产品或任何形式盈利。
+- **禁止用于 Claude (No CLAUDE)**：禁止将本项目源码、提示词、二进制文件或衍生作品用于 Anthropic Claude 模型、Claude Code、Claude API 或任何 Claude/Anthropic 产品的调用、训练、微调、评测或再分发。

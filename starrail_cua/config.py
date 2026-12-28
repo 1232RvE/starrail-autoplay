@@ -3,14 +3,60 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-APP_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_CONFIG_PATH = APP_ROOT / "config.json"
-CUSTOM_PROMPTS_PATH = APP_ROOT / "user_prompts.json"
-LOG_DIR = APP_ROOT / "logs"
+IS_FROZEN = bool(getattr(sys, "frozen", False))
+
+
+def _resolve_roots() -> tuple[Path, Path, Path]:
+    """Resolve (app_root, resource_root, data_dir) for both source and frozen EXE builds.
+
+    - Source run: all three point to the repo root (`F:\\StarRailFlashCUA`).
+    - Frozen EXE (PyInstaller / Inno Setup):
+        * app_root      = directory containing `StarRailFlashCUA.exe`
+        * resource_root = PyInstaller `_MEIPASS` bundle directory (fallback: app_root)
+        * data_dir      = `%LOCALAPPDATA%\\StarRailFlashCUA` (guaranteed writable even when
+                          installed under `C:\\Program Files`), overridable via
+                          `STARRAIL_CUA_DATA_DIR` or a `portable.flag` file beside the EXE.
+    """
+    if IS_FROZEN:
+        app_root = Path(sys.executable).resolve().parent
+        resource_root = Path(getattr(sys, "_MEIPASS", app_root))
+        env_dir = os.environ.get("STARRAIL_CUA_DATA_DIR", "").strip()
+        if env_dir:
+            data_dir = Path(env_dir)
+        elif (app_root / "portable.flag").exists():
+            data_dir = app_root
+        else:
+            local_app = os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA")
+            base = Path(local_app) if local_app else Path.home()
+            data_dir = base / "StarRailFlashCUA"
+        return app_root, resource_root, data_dir
+
+    app_root = Path(__file__).resolve().parent.parent
+    env_dir = os.environ.get("STARRAIL_CUA_DATA_DIR", "").strip()
+    data_dir = Path(env_dir) if env_dir else app_root
+    return app_root, app_root, data_dir
+
+
+APP_ROOT, RESOURCE_ROOT, DATA_DIR = _resolve_roots()
+DEFAULT_CONFIG_PATH = DATA_DIR / "config.json"
+CUSTOM_PROMPTS_PATH = DATA_DIR / "user_prompts.json"
+DEFAULT_PROFILE_DIR = DATA_DIR / "browser_profile"
+LOG_DIR = DATA_DIR / "logs"
+
+
+def get_asset_path(rel_path: str) -> Path:
+    """Locate a bundled asset in frozen `_MEIPASS`, install dir, or source tree."""
+    for root in (RESOURCE_ROOT, APP_ROOT):
+        cand = root / rel_path
+        if cand.exists():
+            return cand
+    return RESOURCE_ROOT / rel_path
 
 # Ready-to-use presets for major VLM providers (OpenAI-compatible SSE streaming)
 PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
@@ -44,11 +90,11 @@ PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
         "note": "国内直连速度快，性价比高，适合日常挂机。",
     },
     "openrouter": {
-        "label": "OpenRouter (Claude / Gemini / GPT / Qwen)",
+        "label": "OpenRouter (Gemini / DeepSeek / GPT / Qwen)",
         "base_url": "https://openrouter.ai/api/v1",
         "model": "google/gemini-2.5-flash",
         "coord_mode": "grid_1000",
-        "note": "聚合多家顶尖多模态模型，gemini-2.5-flash 响应快且便宜，claude-sonnet 推理强。",
+        "note": "聚合多家顶尖多模态模型，gemini-2.5-flash 响应快且便宜，亦可切换 GPT / Qwen / DeepSeek。",
     },
     "openai_official": {
         "label": "OpenAI 官方 (GPT-4o / GPT-4.1)",

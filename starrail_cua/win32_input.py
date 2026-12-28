@@ -237,11 +237,12 @@ def is_admin() -> bool:
 
 
 def relaunch_as_admin() -> bool:
-    """Prompt UAC to relaunch the current Python script with Administrator privileges."""
+    """Prompt UAC to relaunch the current script or frozen EXE with Administrator privileges."""
     if not IS_WINDOWS:
         return False
     try:
-        params = " ".join(f'"{a}"' for a in sys.argv)
+        argv = sys.argv[1:] if getattr(sys, "frozen", False) else sys.argv
+        params = " ".join(f'"{a}"' for a in argv)
         res = shell32.ShellExecuteW(None, "runas", sys.executable, params, None, 1)
         return int(res) > 32
     except Exception:
