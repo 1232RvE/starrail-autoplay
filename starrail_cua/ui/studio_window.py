@@ -651,9 +651,16 @@ class StudioWindow(QMainWindow):
         mf.addRow("视觉模型名：", self.cfg_model)
 
         self.cfg_coord_mode = QComboBox()
-        self.cfg_coord_mode.addItem("1280×720 像素坐标（FlashCUA 实测 Qwen-VL / GPT-4o 最佳）", "pixels_720p")
+        self.cfg_coord_mode.addItem("1280×720 像素坐标（FlashCUA 实测 Qwen-VL / GPT 最佳）", "pixels_720p")
         self.cfg_coord_mode.addItem("0..999 归一化网格（Gemini / 通用视觉定位推荐）", "grid_1000")
         mf.addRow("坐标映射模式：", self.cfg_coord_mode)
+
+        self.cfg_reasoning_effort = QComboBox()
+        self.cfg_reasoning_effort.addItem("none（关闭深度思考 · 实时操控延迟最低，推荐！）", "none")
+        self.cfg_reasoning_effort.addItem("low（轻量思考 · 速度与复杂解谜平衡）", "low")
+        self.cfg_reasoning_effort.addItem("medium（中等思考 · 复杂剧情/解谜）", "medium")
+        self.cfg_reasoning_effort.addItem("default（不传参数 · 使用模型默认行为）", "default")
+        mf.addRow("推理思考强度：", self.cfg_reasoning_effort)
 
         params_row = QHBoxLayout()
         self.cfg_temp = QDoubleSpinBox()
@@ -796,6 +803,9 @@ class StudioWindow(QMainWindow):
         cm_idx = self.cfg_coord_mode.findData(m.coord_mode)
         if cm_idx >= 0:
             self.cfg_coord_mode.setCurrentIndex(cm_idx)
+        re_idx = self.cfg_reasoning_effort.findData(m.reasoning_effort)
+        if re_idx >= 0:
+            self.cfg_reasoning_effort.setCurrentIndex(re_idx)
         self.cfg_temp.setValue(m.temperature)
         self.cfg_max_tok.setValue(m.max_tokens)
         self.cfg_stream.setChecked(m.stream)
@@ -854,6 +864,7 @@ class StudioWindow(QMainWindow):
         m.api_key = self.cfg_api_key.text().strip()
         m.model = self.cfg_model.text().strip()
         m.coord_mode = str(self.cfg_coord_mode.currentData() or "pixels_720p")
+        m.reasoning_effort = str(self.cfg_reasoning_effort.currentData() or "none")
         m.temperature = float(self.cfg_temp.value())
         m.max_tokens = int(self.cfg_max_tok.value())
         m.stream = self.cfg_stream.isChecked()

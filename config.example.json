@@ -10,6 +10,7 @@
     "timeout_s": 45.0,
     "stream": true,
     "coord_mode": "pixels_720p",
+    "reasoning_effort": "none",
     "extra_headers_json": ""
   },
   "engine": {

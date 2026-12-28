@@ -89,6 +89,9 @@ class ModelConfig:
     # FlashCUA insight: Qwen VLMs excel at 1280x720 pixel coordinates;
     # Gemini / some CUA models excel at 0..999 normalized grid ("grid_1000").
     coord_mode: str = "pixels_720p"  # "pixels_720p" | "grid_1000"
+    # FlashCUA insight: disable or lower reasoning effort ("none" / "low") for real-time CUA
+    # to avoid 5-15s hidden thinking delay before emitting an 8-token RIL click!
+    reasoning_effort: str = "none"  # "default" | "none" | "low" | "medium"
     extra_headers_json: str = ""
 
 

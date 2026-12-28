@@ -188,17 +188,32 @@ class VlmSessionClient:
             "top_p": self.model_cfg.top_p,
             "max_tokens": self.model_cfg.max_tokens,
         }
+        effort = (self.model_cfg.reasoning_effort or "").strip().lower()
+        if effort and effort != "default":
+            kwargs["reasoning_effort"] = effort
+
+        def _create_completion(call_kwargs: dict[str, Any]):
+            try:
+                return client.chat.completions.create(**call_kwargs)
+            except Exception as exc:
+                # Auto-fallback if gateway/model rejects `reasoning_effort` or `stream_options`
+                msg = str(exc).lower()
+                retry_kw = dict(call_kwargs)
+                changed = False
+                if "reasoning_effort" in retry_kw and ("reasoning" in msg or "effort" in msg or "400" in msg):
+                    retry_kw.pop("reasoning_effort", None)
+                    changed = True
+                if "stream_options" in retry_kw and ("stream_options" in msg or "400" in msg):
+                    retry_kw.pop("stream_options", None)
+                    changed = True
+                if changed:
+                    return client.chat.completions.create(**retry_kw)
+                raise
 
         if self.model_cfg.stream:
             kwargs["stream"] = True
-            # Request usage stats on final chunk (supported by OpenAI/DashScope/vLLM/OpenRouter)
-            try:
-                stream = client.chat.completions.create(
-                    **kwargs, stream_options={"include_usage": True}
-                )
-            except Exception:
-                # Fallback for gateways that reject stream_options
-                stream = client.chat.completions.create(**kwargs)
+            stream_kw = {**kwargs, "stream_options": {"include_usage": True}}
+            stream = _create_completion(stream_kw)
 
             try:
                 for chunk in stream:
@@ -241,7 +256,7 @@ class VlmSessionClient:
                 except Exception:
                     pass
         else:
-            resp = client.chat.completions.create(**kwargs)
+            resp = _create_completion(kwargs)
             ttft_ms = (time.perf_counter() - t_start) * 1000.0
             content = resp.choices[0].message.content or ""
             raw_chunks.append(content)
