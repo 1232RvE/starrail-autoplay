@@ -20,6 +20,7 @@ from PySide6.QtGui import (
     QColor,
     QFont,
     QImage,
+    QKeyEvent,
     QMouseEvent,
     QPainter,
     QPen,
@@ -55,10 +56,12 @@ class _CanvasVisual:
 
 
 class InteractiveBrowserCanvas(QWidget):
-    """Live 16:9 cloud-game viewport canvas with AI visual overlay & optional direct click."""
+    """Live 16:9 embedded cloud-game viewport with full mouse/drag/keyboard pass-through."""
 
-    clicked_norm = Signal(float, float, str)  # (nx 0..1, ny 0..1, button)
-    scrolled_norm = Signal(int, float, float)  # (steps, nx, ny)
+    clicked_norm = Signal(float, float, str)     # (nx 0..1, ny 0..1, button)
+    dragged_norm = Signal(float, float, float, float)  # (nx1, ny1, nx2, ny2)
+    scrolled_norm = Signal(int, float, float)    # (steps, nx, ny)
+    key_pressed = Signal(str, str)               # (special_key, text)
 
     def __init__(self) -> None:
         super().__init__()
@@ -67,11 +70,13 @@ class InteractiveBrowserCanvas(QWidget):
         self._frame_h: int = 720
         self._visuals: list[_CanvasVisual] = []
         self._direct_control: bool = True
+        self._drag_start: tuple[float, float] | None = None
         self._placeholder_text = (
-            "点击上方「▶ 启动内置浏览器」即可打开《云·星穹铁道》网页版\n\n"
-            "✦ 不占本机鼠标 · 不占本机键盘 · 不抢前台窗口 · 无需管理员权限 ✦"
+            "点击上方「▶ 启动应用内云游戏」即可在软件内直接运行《云·星穹铁道》\n\n"
+            "✦ 不弹外部浏览器窗口 · 不占本机鼠标键盘 · 支持直接在画面内点击/拖拽/打字 ✦"
         )
         self.setMinimumSize(640, 360)
+        self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.setCursor(Qt.CursorShape.CrossCursor)
 
         self._anim = QTimer(self)
@@ -247,6 +252,7 @@ class InteractiveBrowserCanvas(QWidget):
         p.end()
 
     def mousePressEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        self.setFocus()
         if not self._direct_control or self._pixmap is None:
             return
         target = self._draw_rect()
@@ -255,8 +261,57 @@ class InteractiveBrowserCanvas(QWidget):
             return
         nx = (pos.x() - target.left()) / max(1, target.width())
         ny = (pos.y() - target.top()) / max(1, target.height())
-        btn = "right" if event.button() == Qt.MouseButton.RightButton else "left"
-        self.clicked_norm.emit(nx, ny, btn)
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._drag_start = (nx, ny)
+        else:
+            self.clicked_norm.emit(nx, ny, "right")
+
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        if not self._direct_control or self._pixmap is None or self._drag_start is None:
+            self._drag_start = None
+            return
+        sx, sy = self._drag_start
+        self._drag_start = None
+        target = self._draw_rect()
+        pos = event.position()
+        nx = max(0.0, min(1.0, (pos.x() - target.left()) / max(1, target.width())))
+        ny = max(0.0, min(1.0, (pos.y() - target.top()) / max(1, target.height())))
+        dist = math.hypot((nx - sx) * self._frame_w, (ny - sy) * self._frame_h)
+        if dist >= 16.0:
+            self.dragged_norm.emit(sx, sy, nx, ny)
+        else:
+            self.clicked_norm.emit(nx, ny, "left")
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        if not self._direct_control or self._pixmap is None:
+            return
+        qt_map = {
+            Qt.Key.Key_Return: "return",
+            Qt.Key.Key_Enter: "return",
+            Qt.Key.Key_Backspace: "backspace",
+            Qt.Key.Key_Delete: "delete",
+            Qt.Key.Key_Tab: "tab",
+            Qt.Key.Key_Escape: "esc",
+            Qt.Key.Key_Space: "space",
+            Qt.Key.Key_Left: "left",
+            Qt.Key.Key_Right: "right",
+            Qt.Key.Key_Up: "up",
+            Qt.Key.Key_Down: "down",
+            Qt.Key.Key_F1: "f1",
+            Qt.Key.Key_F2: "f2",
+            Qt.Key.Key_F3: "f3",
+            Qt.Key.Key_F4: "f4",
+        }
+        special = qt_map.get(event.key(), "")
+        txt = event.text() or ""
+        if special:
+            self.key_pressed.emit(special, "")
+            event.accept()
+        elif txt and txt.isprintable():
+            self.key_pressed.emit("", txt)
+            event.accept()
+        else:
+            super().keyPressEvent(event)
 
     def wheelEvent(self, event: QWheelEvent) -> None:  # noqa: N802
         if not self._direct_control or self._pixmap is None:
@@ -319,41 +374,30 @@ class CloudBrowserPanel(QWidget):
         bar2 = QHBoxLayout()
         bar2.setSpacing(8)
 
-        self.start_btn = QPushButton("▶ 启动内置浏览器")
+        self.start_btn = QPushButton("▶ 启动应用内云游戏")
         self.start_btn.setObjectName("PrimaryBtn")
-        self.start_btn.clicked.connect(self.launch_browser)
+        self.start_btn.clicked.connect(lambda: self.launch_browser(headless=True))
         bar2.addWidget(self.start_btn)
 
-        self.stop_btn = QPushButton("⏹ 关闭浏览器")
+        self.stop_btn = QPushButton("⏹ 关闭引擎")
         self.stop_btn.setObjectName("DangerBtn")
         self.stop_btn.setEnabled(False)
         self.stop_btn.clicked.connect(self.close_browser)
         bar2.addWidget(self.stop_btn)
 
-        self.bg_btn = QPushButton("🫥 切到后台挂机（不占屏幕与键鼠）")
-        self.bg_btn.setObjectName("AccentBtn")
-        self.bg_btn.setEnabled(False)
-        self.bg_btn.clicked.connect(lambda: self._set_background(True))
-        bar2.addWidget(self.bg_btn)
-
-        self.fg_btn = QPushButton("👁 前台显示（用于登录/接管）")
-        self.fg_btn.setEnabled(False)
-        self.fg_btn.clicked.connect(lambda: self._set_background(False))
-        bar2.addWidget(self.fg_btn)
-
         self.mute_chk = QCheckBox("静音运行")
         self.mute_chk.setChecked(self.browser.cfg.browser_mute_audio)
         bar2.addWidget(self.mute_chk)
 
-        self.direct_chk = QCheckBox("预览画面直控")
+        self.direct_chk = QCheckBox("应用内画面直控（点击/拖拽/打字）")
         self.direct_chk.setChecked(True)
-        self.direct_chk.setToolTip("允许直接在下方预览画面里点击和滚轮操作后台浏览器")
+        self.direct_chk.setToolTip("直接在下方内嵌画面中点击、拖拽和键盘输入控制《云·星穹铁道》，绝不弹出外部浏览器")
         self.direct_chk.toggled.connect(lambda v: self.canvas.set_direct_control(v))
         bar2.addWidget(self.direct_chk)
 
         bar2.addStretch(1)
 
-        self.state_pill = QLabel("○ 内置浏览器未启动")
+        self.state_pill = QLabel("○ 内置云游戏引擎未启动")
         self.state_pill.setObjectName("BadgeWarn")
         bar2.addWidget(self.state_pill)
         root.addLayout(bar2)
@@ -361,13 +405,16 @@ class CloudBrowserPanel(QWidget):
         # Live Canvas
         self.canvas = InteractiveBrowserCanvas()
         self.canvas.clicked_norm.connect(self._on_canvas_click)
+        self.canvas.dragged_norm.connect(self._on_canvas_drag)
         self.canvas.scrolled_norm.connect(self._on_canvas_scroll)
+        self.canvas.key_pressed.connect(self._on_canvas_key)
         root.addWidget(self.canvas, 1)
 
         # Onboarding tip strip
         tip = QLabel(
-            "💡 使用指南：① 点击「启动内置浏览器」打开《云·星穹铁道》（自动复用 Edge/Chrome 硬件解码，登录态持久保存于 browser_profile/） "
-            "→ ② 首次在弹出窗口手动扫码/登录米哈游账号并进入星铁 → ③ 点击「🫥 切到后台挂机」并启动日常/周常/剧情/活动任务，本机键鼠与屏幕 100% 自由！"
+            "💡 纯应用内模式：① 点击「▶ 启动应用内云游戏」无弹窗启动内置内核加载《云·星穹铁道》 "
+            "→ ② 直接在上方内嵌画面中点击/打字完成首次米哈游登录（登录态持久保存在 browser_profile/） "
+            "→ ③ 切到任务中心启动日常/周常/4.8过任务/深渊/货币战争，全程不弹外部浏览器、不占本机键鼠！"
         )
         tip.setWordWrap(True)
         tip.setStyleSheet(
@@ -376,9 +423,9 @@ class CloudBrowserPanel(QWidget):
         )
         root.addWidget(tip)
 
-        # Idle preview timer (only polls when this tab is visible & browser is running)
+        # Live embedded viewport refresh (~6 FPS when viewing this tab)
         self._poll_timer = QTimer(self)
-        self._poll_timer.setInterval(350)
+        self._poll_timer.setInterval(160)
         self._poll_timer.timeout.connect(self._poll_preview_frame)
         self._poll_timer.start()
 
@@ -387,16 +434,16 @@ class CloudBrowserPanel(QWidget):
         if self.browser.is_running:
             self._navigate_now()
 
-    def launch_browser(self, background: bool = False) -> None:
+    def launch_browser(self, headless: bool = True) -> None:
         if self.browser.is_running:
             return
         self.start_btn.setEnabled(False)
-        self.state_pill.setText("⏳ 正在启动内置浏览器…")
+        self.state_pill.setText("⏳ 正在无弹窗启动内置云游戏引擎…")
         url = self.url_edit.text().strip() or DEFAULT_CLOUD_URL
         muted = self.mute_chk.isChecked()
 
         def _worker() -> None:
-            ok, msg = self.browser.start(url=url, background=background, muted=muted)
+            ok, msg = self.browser.start(url=url, background=True, muted=muted, headless=headless)
             self._launch_finished.emit(ok, msg)
 
         threading.Thread(target=_worker, daemon=True).start()
@@ -404,19 +451,15 @@ class CloudBrowserPanel(QWidget):
     def _on_launch_done(self, ok: bool, msg: str) -> None:
         self.start_btn.setEnabled(not ok)
         self.stop_btn.setEnabled(ok)
-        self.bg_btn.setEnabled(ok)
-        self.fg_btn.setEnabled(ok)
         self._refresh_pill(ok, msg)
         self.status_changed.emit(ok, msg)
 
     def close_browser(self) -> None:
         self.stop_btn.setEnabled(False)
-        self.bg_btn.setEnabled(False)
-        self.fg_btn.setEnabled(False)
 
         def _worker() -> None:
             self.browser.stop()
-            self._launch_finished.emit(False, "内置浏览器已关闭")
+            self._launch_finished.emit(False, "内置云游戏引擎已关闭")
 
         threading.Thread(target=_worker, daemon=True).start()
         self.canvas.clear_frame()
@@ -492,6 +535,31 @@ class CloudBrowserPanel(QWidget):
             target=lambda: self._safe_run(lambda: self.browser.click(x, y, button=button)),
             daemon=True,
         ).start()
+
+    def _on_canvas_drag(self, nx1: float, ny1: float, nx2: float, ny2: float) -> None:
+        if not self.browser.is_running:
+            return
+        w, h = self.browser.cfg.capture_width, self.browser.cfg.capture_height
+        x1, y1, x2, y2 = int(round(nx1 * w)), int(round(ny1 * h)), int(round(nx2 * w)), int(round(ny2 * h))
+        self.canvas.add_overlay_event(OverlayEvent(kind="drag", x1=x1, y1=y1, x2=x2, y2=y2))
+        threading.Thread(
+            target=lambda: self._safe_run(lambda: self.browser.drag(x1, y1, x2, y2)),
+            daemon=True,
+        ).start()
+
+    def _on_canvas_key(self, special: str, text: str) -> None:
+        if not self.browser.is_running:
+            return
+        if special:
+            threading.Thread(
+                target=lambda: self._safe_run(lambda: self.browser.tap_keys([special])),
+                daemon=True,
+            ).start()
+        elif text:
+            threading.Thread(
+                target=lambda: self._safe_run(lambda: self.browser.type_text(text)),
+                daemon=True,
+            ).start()
 
     def _on_canvas_scroll(self, steps: int, nx: float, ny: float) -> None:
         if not self.browser.is_running:

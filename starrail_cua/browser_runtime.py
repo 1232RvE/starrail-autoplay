@@ -237,17 +237,17 @@ class IsolatedBrowserHost:
     def start(
         self,
         url: str = DEFAULT_CLOUD_URL,
-        background: bool = False,
+        background: bool = True,
         muted: bool = True,
-        headless: bool = False,
+        headless: bool = True,
     ) -> tuple[bool, str]:
-        """Launch persistent Edge/Chrome instance on its dedicated Playwright thread."""
+        """Launch persistent embedded Chromium/Edge engine (default: zero-window headless=new)."""
         if self.is_running:
-            return True, f"内置云游戏浏览器已在运行（{self._channel_label}）"
+            return True, f"内置云游戏内核已在运行（{self._channel_label} · 应用内嵌入）"
 
         self._ready.clear()
         self._start_error = ""
-        self._is_background = background
+        self._is_background = background or headless
         self._is_muted = muted
         self._rpc_queue = queue.Queue()
 
@@ -261,7 +261,7 @@ class IsolatedBrowserHost:
         self._ready.wait(timeout=25.0)
         if not self._is_running:
             return False, self._start_error or "启动内置浏览器超时"
-        return True, f"内置浏览器已就绪（{self._channel_label} · 独立键鼠不占用本机）"
+        return True, f"内置云游戏引擎已就绪（{self._channel_label} · 零弹窗应用内控制）"
 
     def stop(self) -> None:
         """Gracefully shut down Playwright browser & actor thread."""
@@ -300,8 +300,7 @@ class IsolatedBrowserHost:
             vw = self.cfg.capture_width
             vh = self.cfg.capture_height
             args = [
-                f"--window-size={vw + 16},{vh + 88}",
-                f"--window-position={'-3200,60' if background else '110,70'}",
+                f"--window-size={vw},{vh}",
                 "--disable-backgrounding-occluded-windows",
                 "--disable-renderer-backgrounding",
                 "--disable-background-timer-throttling",
@@ -311,6 +310,10 @@ class IsolatedBrowserHost:
                 "--no-first-run",
                 "--no-default-browser-check",
             ]
+            if headless:
+                args.insert(0, "--headless=new")
+            else:
+                args.insert(0, f"--window-position={'-3200,60' if background else '110,70'}")
             if muted:
                 args.append("--mute-audio")
 
