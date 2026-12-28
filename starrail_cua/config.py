@@ -91,7 +91,7 @@ class ModelConfig:
     model: str = "qwen2.5-vl-72b-instruct"
     temperature: float = 0.25
     top_p: float = 0.9
-    max_tokens: int = 384
+    max_tokens: int = 1024
     timeout_s: float = 45.0
     stream: bool = True
     # FlashCUA insight: Qwen VLMs excel at 1280x720 pixel coordinates;
