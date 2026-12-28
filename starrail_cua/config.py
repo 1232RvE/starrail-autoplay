@@ -14,6 +14,14 @@ LOG_DIR = APP_ROOT / "logs"
 
 # Ready-to-use presets for major VLM providers (OpenAI-compatible SSE streaming)
 PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
+    "deepseek_official": {
+        "label": "DeepSeek 官方 API (deepseek-flash 原生视觉极速 · 推荐)",
+        "base_url": "https://api.deepseek.com/v1",
+        "model": "deepseek-flash",
+        "coord_mode": "pixels_720p",
+        "reasoning_effort": "default",
+        "note": "官方直连极速（实测 ~1.5-2.2s/步，像素定位误差 1-2px），原生支持前缀缓存省流；深度复杂解谜可切 deepseek-v4-pro。",
+    },
     "openai_compat": {
         "label": "通用 OpenAI 兼容 / New-API 中转站",
         "base_url": "http://127.0.0.1:3000/v1",
@@ -170,6 +178,8 @@ class TaskPreferences:
     story_mode: str = "极速推进模式（优先点击右上角跳过按钮；无跳过时高频推进对话，自动选择选项）"
     universe_mode: str = "差分宇宙 · 周期演算（优先拿满每周积分奖励）"
     echo_of_war_target: str = "最新解锁的历战余响周本（打满每周3次）"
+    currency_war_strategy: str = "优先使用已导入攻略码高亮推荐牌；无攻略码时走「3群攻/2银河学者过渡 → 阿格莱雅1雅1鞋(3昼之半神+3能量+反重力皮靴)」或贝洛伯格造物引擎"
+    abyss_strategy: str = "先快速通关跳低层，按弱点与环境自动配队推进混沌回忆/虚构叙事/末日幻影/异相仲裁（先打骑士关削弱王棋），打完一键领星琼与干涉密钥"
     event_focus: str = "优先领取签到奖励、双倍活动次数，再推进当前版本限时主活动"
     custom_global_notes: str = ""
 

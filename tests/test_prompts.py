@@ -37,6 +37,21 @@ def test_render_system_prompt_variables_and_guardrails(tmp_path: Path):
     assert "F3" in rendered and "严禁抽卡" in rendered
 
 
+def test_hsr_48_currency_war_abyss_and_quests_rendered(tmp_path: Path):
+    lib = PromptLibrary(custom_path=tmp_path / "p48.json")
+    prefs = TaskPreferences()
+
+    cw = lib.render_system_prompt("weekly_currency_war", prefs)
+    assert "货币战争" in cw and "阿格莱雅" in cw and "反重力皮靴" in cw and "攻略码" in cw
+
+    abyss = lib.render_system_prompt("weekly_endgame_check", prefs)
+    assert "异相仲裁" in abyss and "骑士" in abyss and "王棋" in abyss and "干涉密钥" in abyss
+    assert "混沌回忆" in abyss and "虚构叙事" in abyss and "末日幻影" in abyss
+
+    quest = lib.render_system_prompt("story_main_quest", prefs)
+    assert "4.8" in quest and "终末视界" in quest and "跳过" in quest and "来自胶卷的旅客" in quest
+
+
 def test_custom_prompt_persistence_and_reset(tmp_path: Path):
     store = tmp_path / "user_prompts.json"
     lib = PromptLibrary(custom_path=store)

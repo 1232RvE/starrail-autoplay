@@ -338,6 +338,12 @@ class StudioWindow(QMainWindow):
         self.pref_echo_target = QLineEdit()
         pf.addRow("历战余响：", self.pref_echo_target)
 
+        self.pref_currency_war = QLineEdit()
+        pf.addRow("货币战争：", self.pref_currency_war)
+
+        self.pref_abyss_strategy = QLineEdit()
+        pf.addRow("深渊攻坚：", self.pref_abyss_strategy)
+
         self.pref_event_focus = QLineEdit()
         pf.addRow("活动策略：", self.pref_event_focus)
 
@@ -463,7 +469,8 @@ class StudioWindow(QMainWindow):
 
         hint = QLabel(
             "可用动态变量：{stamina_target}  {stamina_runs}  {support_policy}  {fuel_policy}  "
-            "{story_mode}  {universe_mode}  {echo_of_war_target}  {event_focus}  {custom_notes}"
+            "{story_mode}  {universe_mode}  {echo_of_war_target}  {currency_war_strategy}  "
+            "{abyss_strategy}  {event_focus}  {custom_notes}"
         )
         hint.setObjectName("MutedLabel")
         hint.setWordWrap(True)
@@ -865,6 +872,10 @@ class StudioWindow(QMainWindow):
             self.pref_universe_mode.lineEdit().setCursorPosition(0)
         self.pref_echo_target.setText(h.echo_of_war_target)
         self.pref_echo_target.setCursorPosition(0)
+        self.pref_currency_war.setText(h.currency_war_strategy)
+        self.pref_currency_war.setCursorPosition(0)
+        self.pref_abyss_strategy.setText(h.abyss_strategy)
+        self.pref_abyss_strategy.setCursorPosition(0)
         self.pref_event_focus.setText(h.event_focus)
         self.pref_event_focus.setCursorPosition(0)
         self.pref_borrow_support.setChecked(h.borrow_support)
@@ -911,6 +922,8 @@ class StudioWindow(QMainWindow):
         h.story_mode = self.pref_story_mode.currentText().strip()
         h.universe_mode = self.pref_universe_mode.currentText().strip()
         h.echo_of_war_target = self.pref_echo_target.text().strip()
+        h.currency_war_strategy = self.pref_currency_war.text().strip()
+        h.abyss_strategy = self.pref_abyss_strategy.text().strip()
         h.event_focus = self.pref_event_focus.text().strip()
         h.borrow_support = self.pref_borrow_support.isChecked()
         h.allow_use_fuel = self.pref_allow_fuel.isChecked()
@@ -941,6 +954,10 @@ class StudioWindow(QMainWindow):
         cm_idx = self.cfg_coord_mode.findData(info["coord_mode"])
         if cm_idx >= 0:
             self.cfg_coord_mode.setCurrentIndex(cm_idx)
+        if "reasoning_effort" in info:
+            re_idx = self.cfg_reasoning_effort.findData(info["reasoning_effort"])
+            if re_idx >= 0:
+                self.cfg_reasoning_effort.setCurrentIndex(re_idx)
         self.cfg_preset_note.setText(info["note"])
 
     def _test_ai_connection(self) -> None:
