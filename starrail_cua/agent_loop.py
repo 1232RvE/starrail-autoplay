@@ -66,6 +66,7 @@ class AgentCallbacks:
     on_ask: Callable[[str], None] = lambda q: None
     on_log: Callable[[str, str], None] = lambda level, msg: None
     on_task_progress: Callable[[int, int, str], None] = lambda idx, total, name: None
+    on_memory_updated: Callable[[str, int], None] = lambda summary, count: None
 
 
 class StarRailAgentEngine:
@@ -85,6 +86,8 @@ class StarRailAgentEngine:
         self.prompts = prompts
         self.cb = callbacks or AgentCallbacks()
         self.vlm = vlm_client or VlmSessionClient(config.model, config.engine)
+        if hasattr(self.vlm, "memory"):
+            self.vlm.memory.set_callback(self.cb.on_memory_updated)
         self.desktop_capturer = capturer or ScreenCapturer(config.engine)
         self.desktop_driver = driver or Win32InputDriver()
         self.browser_host = browser_host or IsolatedBrowserHost(config.engine)

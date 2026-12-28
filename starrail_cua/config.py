@@ -134,7 +134,9 @@ class EngineConfig:
     max_static_skips: int = 5          # Force a fresh check after N skipped frames
     keep_full_frames: int = 1          # Only newest N screenshots stay full-res
     keep_thumb_frames: int = 5         # Recent N-1..M frames kept as 448x256 thumbs
-    max_history_turns: int = 18        # Collapse/drop older turns beyond this window
+    max_history_turns: int = 16        # Trigger rolling compaction + summary beyond this window
+    compact_batch_size: int = 6        # Evict & summarize N oldest turns per batch (prefix-cache friendly)
+    enable_rolling_summary: bool = True  # Background LLM summarization while compacting old turns
     one_action_per_turn: bool = True   # FlashCUA lesson: 1 action per screenshot
 
     # Safety & human-in-the-loop

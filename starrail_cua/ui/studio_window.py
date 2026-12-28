@@ -77,6 +77,7 @@ class _AgentSignalBridge(QObject):
     user_asked = Signal(str)
     log_message = Signal(str, str)
     task_progress = Signal(int, int, str)
+    memory_updated = Signal(str, int)
     conn_test_done = Signal(bool, str)
     emergency_triggered = Signal(str)
 
@@ -107,6 +108,7 @@ class StudioWindow(QMainWindow):
         self.bridge.user_asked.connect(self._on_user_asked)
         self.bridge.log_message.connect(self._on_log_message)
         self.bridge.task_progress.connect(self._on_task_progress)
+        self.bridge.memory_updated.connect(self._on_memory_updated)
         self.bridge.conn_test_done.connect(self._on_conn_test_done)
         self.bridge.emergency_triggered.connect(self._on_emergency_stop)
 
@@ -128,6 +130,7 @@ class StudioWindow(QMainWindow):
             on_ask=self.bridge.user_asked.emit,
             on_log=self.bridge.log_message.emit,
             on_task_progress=self.bridge.task_progress.emit,
+            on_memory_updated=self.bridge.memory_updated.emit,
         )
         self.engine = StarRailAgentEngine(self.config, self.prompts, callbacks=callbacks)
 
@@ -541,6 +544,18 @@ class StudioWindow(QMainWindow):
             "background-color: #0D1426; border: 1px solid #243357; border-radius: 6px; padding: 8px; color: #7DD3FC;"
         )
         pl.addWidget(self.live_stream_lbl)
+
+        self.mem_title_lbl = QLabel("🧠 长期滚动记忆摘要（边压缩边摘要 · 已压缩 0 轮）")
+        self.mem_title_lbl.setObjectName("SectionTitle")
+        pl.addWidget(self.mem_title_lbl)
+
+        self.memory_view = QPlainTextEdit()
+        self.memory_view.setReadOnly(True)
+        self.memory_view.setMaximumHeight(115)
+        self.memory_view.setPlaceholderText(
+            "当对话超过历史窗口上限时，系统会自动将较早轮次边压缩边提炼为结构化摘要（已完成/当前进度/玩家叮嘱/避坑记录），后台异步执行零延迟。"
+        )
+        pl.addWidget(self.memory_view)
         mid.addWidget(prev_frame)
 
         log_frame = QFrame()
@@ -728,14 +743,16 @@ class StudioWindow(QMainWindow):
         self.cfg_hist_turns.setRange(4, 50)
         self.cfg_jpeg_q = QSpinBox()
         self.cfg_jpeg_q.setRange(45, 95)
+        self.cfg_rolling_summary = QCheckBox("开启边压缩边摘要（后台异步提炼长记忆）")
         ctx_row.addWidget(QLabel("历史缩略图帧数(448×256):"))
         ctx_row.addWidget(self.cfg_thumbs)
-        ctx_row.addWidget(QLabel("最大历史轮次:"))
+        ctx_row.addWidget(QLabel("历史窗口上限:"))
         ctx_row.addWidget(self.cfg_hist_turns)
         ctx_row.addWidget(QLabel("JPEG 质量:"))
         ctx_row.addWidget(self.cfg_jpeg_q)
+        ctx_row.addWidget(self.cfg_rolling_summary)
         ctx_row.addStretch(1)
-        ef.addRow("FlashCUA 上下文压缩：", ctx_row)
+        ef.addRow("FlashCUA 上下文与长记忆：", ctx_row)
 
         diff_row = QHBoxLayout()
         self.cfg_skip_static = QCheckBox("开启静止帧节流（黑屏加载/界面无变化时跳过重复调用，大幅省 Token）")
@@ -827,6 +844,7 @@ class StudioWindow(QMainWindow):
         self.cfg_thumbs.setValue(e.keep_thumb_frames)
         self.cfg_hist_turns.setValue(e.max_history_turns)
         self.cfg_jpeg_q.setValue(e.jpeg_quality)
+        self.cfg_rolling_summary.setChecked(e.enable_rolling_summary)
         self.cfg_skip_static.setChecked(e.skip_static_frames)
         self.cfg_static_thresh.setValue(e.static_diff_threshold)
         self.cfg_pause_mouse.setChecked(e.pause_on_mouse_move)
@@ -879,6 +897,7 @@ class StudioWindow(QMainWindow):
         e.keep_thumb_frames = int(self.cfg_thumbs.value())
         e.max_history_turns = int(self.cfg_hist_turns.value())
         e.jpeg_quality = int(self.cfg_jpeg_q.value())
+        e.enable_rolling_summary = self.cfg_rolling_summary.isChecked()
         e.skip_static_frames = self.cfg_skip_static.isChecked()
         e.static_diff_threshold = float(self.cfg_static_thresh.value())
         e.pause_on_mouse_move = self.cfg_pause_mouse.isChecked()
@@ -1354,6 +1373,12 @@ class StudioWindow(QMainWindow):
 
     def _on_task_progress(self, idx: int, total: int, name: str) -> None:
         self.footer_status.setText(f"正在执行 ({idx}/{total})：{name}")
+        self.memory_view.clear()
+        self.mem_title_lbl.setText("🧠 长期滚动记忆摘要（边压缩边摘要 · 已压缩 0 轮）")
+
+    def _on_memory_updated(self, summary_text: str, compacted_count: int) -> None:
+        self.mem_title_lbl.setText(f"🧠 长期滚动记忆摘要（边压缩边摘要 · 已压缩 {compacted_count} 轮）")
+        self.memory_view.setPlainText(summary_text)
 
     def _append_log(self, level: str, msg: str) -> None:
         colors = {

@@ -20,6 +20,7 @@ import httpx
 from openai import OpenAI
 
 from .config import EngineConfig, ModelConfig
+from .memory import EvictedTurnInfo, RollingMemoryCompactor, parse_structured_reply
 from .ril import extract_program, extract_thought
 
 COLLAPSED_TEXT = "This screenshot has been collapsed."
@@ -35,6 +36,9 @@ class TurnRecord:
     full_jpeg_b64: str | None
     thumb_jpeg_b64: str | None
     assistant_reply: str = ""
+    state_note: str = ""
+    plan_note: str = ""
+    ril_action: str = ""
 
 
 @dataclass
@@ -49,6 +53,8 @@ class InferenceResult:
     prompt_tokens: int
     completion_tokens: int
     early_stopped: bool = False
+    state_note: str = ""
+    plan_note: str = ""
 
 
 class VlmSessionClient:
@@ -62,6 +68,10 @@ class VlmSessionClient:
         self.total_completion_tokens: int = 0
         self.turn_counter: int = 0
         self._client: OpenAI | None = None
+        self.memory = RollingMemoryCompactor(
+            llm_summarize_fn=self._summarize_text_batch,
+            enable_llm_summary=engine_cfg.enable_rolling_summary,
+        )
 
     def _get_client(self) -> OpenAI:
         if self._client is None:
@@ -88,17 +98,55 @@ class VlmSessionClient:
     def reset_history(self) -> None:
         self.history.clear()
         self.turn_counter = 0
+        self.memory.reset()
+
+    def _summarize_text_batch(self, sys_prompt: str, user_text: str) -> str:
+        """Pure-text low-cost LLM call running on background thread to merge rolling summary."""
+        client = self._get_client()
+        kw: dict[str, Any] = {
+            "model": self.model_cfg.model.strip(),
+            "messages": [
+                {"role": "system", "content": sys_prompt},
+                {"role": "user", "content": user_text},
+            ],
+            "temperature": 0.1,
+            "max_tokens": 260,
+        }
+        effort = (self.model_cfg.reasoning_effort or "").strip().lower()
+        if effort and effort != "default":
+            kw["reasoning_effort"] = effort
+        try:
+            resp = client.chat.completions.create(**kw)
+        except Exception:
+            kw.pop("reasoning_effort", None)
+            resp = client.chat.completions.create(**kw)
+        return (resp.choices[0].message.content or "").strip()
 
     def _compact_history(self) -> None:
-        """Trim old turns beyond `max_history_turns`, preserving user steering turns."""
+        """Rolling compaction + summarization (边压缩边摘要).
+
+        When active history exceeds `max_history_turns`, evicts the oldest
+        `compact_batch_size` turns together (preserving KV/prefix cache alignment)
+        and folds their state/plan/action/user directives into `self.memory`.
+        """
+        self.memory.enable_llm_summary = self.engine_cfg.enable_rolling_summary
         max_turns = max(4, self.engine_cfg.max_history_turns)
-        while len(self.history) > max_turns:
-            # Drop the oldest turn that does NOT carry an explicit user directive
-            drop_idx = next(
-                (i for i, t in enumerate(self.history[:-4]) if not t.user_say),
-                0,
+        if len(self.history) <= max_turns:
+            return
+        batch_n = max(1, min(self.engine_cfg.compact_batch_size, len(self.history) - 4))
+        evicted_records = self.history[:batch_n]
+        del self.history[:batch_n]
+        evicted_info = [
+            EvictedTurnInfo(
+                turn_id=t.turn_id,
+                state=t.state_note,
+                plan=t.plan_note,
+                action=t.ril_action or t.assistant_reply[:40],
+                user_say=t.user_say,
             )
-            self.history.pop(drop_idx)
+            for t in evicted_records
+        ]
+        self.memory.compact_turns(evicted_info)
 
     def build_messages(
         self,
@@ -107,8 +155,18 @@ class VlmSessionClient:
         current_full_b64: str,
         user_say: str = "",
     ) -> list[dict[str, Any]]:
-        """Assemble OpenAI multimodal messages with FlashCUA resolution tiering."""
-        messages: list[dict[str, Any]] = [{"role": "system", "content": system_prompt}]
+        """Assemble OpenAI multimodal messages with rolling summary + FlashCUA resolution tiering."""
+        mem_text = self.memory.get_summary_text()
+        if mem_text:
+            full_sys = (
+                f"{system_prompt}\n\n"
+                f"========================================\n"
+                f"【长期滚动记忆摘要（已压缩前 {self.memory.compacted_count} 轮历史，请勿重复已完成项）】\n"
+                f"{mem_text}"
+            )
+        else:
+            full_sys = system_prompt
+        messages: list[dict[str, Any]] = [{"role": "system", "content": full_sys}]
 
         n_hist = len(self.history)
         keep_thumbs = max(0, self.engine_cfg.keep_thumb_frames)
@@ -270,7 +328,8 @@ class VlmSessionClient:
 
         raw_text = "".join(raw_chunks).strip()
         ril_program, _ = extract_program(raw_text, over=True, one=one_event)
-        thought = extract_thought(raw_text)
+        structured = parse_structured_reply(raw_text, ril_program)
+        thought = structured.one_line() or extract_thought(raw_text)
 
         # Estimate tokens if provider didn't return usage on early-stopped stream
         if completion_tokens == 0 and raw_text:
@@ -283,8 +342,18 @@ class VlmSessionClient:
         self.total_prompt_tokens += prompt_tokens
         self.total_completion_tokens += completion_tokens
 
-        # Keep clean canonical form in history (FlashCUA insight: bad syntax breeds itself!)
-        canonical_reply = f"{thought}\n{ril_program}".strip() if thought else ril_program
+        # Keep clean canonical structured form in history (FlashCUA insight: bad syntax breeds itself!)
+        if structured.state or structured.plan:
+            canonical_lines = []
+            if structured.state:
+                canonical_lines.append(f"【状态】{structured.state}")
+            if structured.plan:
+                canonical_lines.append(f"【计划】{structured.plan}")
+            if ril_program:
+                canonical_lines.append(f"【动作】{ril_program}")
+            canonical_reply = "\n".join(canonical_lines)
+        else:
+            canonical_reply = f"{thought}\n{ril_program}".strip() if thought else ril_program
         if not canonical_reply:
             canonical_reply = raw_text
 
@@ -297,6 +366,9 @@ class VlmSessionClient:
                 full_jpeg_b64=None,  # Release full-res bytes immediately to save RAM
                 thumb_jpeg_b64=thumb_jpeg_b64,
                 assistant_reply=canonical_reply,
+                state_note=structured.state,
+                plan_note=structured.plan,
+                ril_action=ril_program,
             )
         )
 
@@ -309,6 +381,8 @@ class VlmSessionClient:
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             early_stopped=early_stopped,
+            state_note=structured.state,
+            plan_note=structured.plan,
         )
 
     def test_connection(self) -> tuple[bool, str]:
