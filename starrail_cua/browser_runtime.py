@@ -611,17 +611,28 @@ class IsolatedBrowserHost:
         self._call(_op)
 
     def turn_camera(self, dx: int, dy: int, steps: int = 10) -> None:
-        """Rotate 3D camera inside Cloud Star Rail web viewport via smooth center drag."""
+        """Rotate 3D camera inside Cloud Star Rail web viewport via relative mousemove + drag fallback."""
         def _op() -> None:
-            cx = self.cfg.capture_width * 0.5
-            cy = self.cfg.capture_height * 0.5
-            tx = max(40.0, min(self.cfg.capture_width - 40.0, cx + dx))
-            ty = max(40.0, min(self.cfg.capture_height - 40.0, cy + dy))
-            self._page.mouse.move(cx, cy)
-            self._page.mouse.down(button="left")
-            self._page.mouse.move(tx, ty, steps=max(4, min(20, steps)))
-            self._page.mouse.up(button="left")
-            self._cursor_x, self._cursor_y = tx, ty
+            n = max(4, min(20, steps))
+            sdx = dx / n
+            sdy = dy / n
+            # Dispatch synthetic relative MouseEvent(movementX/Y) on video/canvas for PC cloud pointer-lock
+            self._page.evaluate(
+                """([n, sdx, sdy]) => {
+                    const target = document.pointerLockElement
+                        || document.querySelector('video')
+                        || document.querySelector('canvas')
+                        || document.body;
+                    for (let i = 0; i < n; i++) {
+                        target.dispatchEvent(new MouseEvent('mousemove', {
+                            bubbles: true, cancelable: true,
+                            movementX: Math.round(sdx), movementY: Math.round(sdy),
+                            clientX: 640 + Math.round(sdx * i), clientY: 360 + Math.round(sdy * i)
+                        }));
+                    }
+                }""",
+                [n, sdx, sdy],
+            )
             self.last_action_time = time.monotonic()
 
         self._call(_op)
