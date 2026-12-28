@@ -344,6 +344,16 @@ class StudioWindow(QMainWindow):
         self.pref_abyss_strategy = QLineEdit()
         pf.addRow("深渊攻坚：", self.pref_abyss_strategy)
 
+        self.pref_cloud_queue = QComboBox()
+        self.pref_cloud_queue.setEditable(True)
+        self.pref_cloud_queue.addItems(
+            [
+                "优先点击「普通队列」（消耗免费时长，省星云币）；若普通队列未出现或无需排队则直接进入",
+                "优先点击「星云币时长快速通道队列」（<15秒极速进游，消耗星云币时长）",
+            ]
+        )
+        pf.addRow("云游排队：", self.pref_cloud_queue)
+
         self.pref_event_focus = QLineEdit()
         pf.addRow("活动策略：", self.pref_event_focus)
 
@@ -470,7 +480,7 @@ class StudioWindow(QMainWindow):
         hint = QLabel(
             "可用动态变量：{stamina_target}  {stamina_runs}  {support_policy}  {fuel_policy}  "
             "{story_mode}  {universe_mode}  {echo_of_war_target}  {currency_war_strategy}  "
-            "{abyss_strategy}  {event_focus}  {custom_notes}"
+            "{abyss_strategy}  {cloud_queue_policy}  {event_focus}  {custom_notes}"
         )
         hint.setObjectName("MutedLabel")
         hint.setWordWrap(True)
@@ -876,6 +886,9 @@ class StudioWindow(QMainWindow):
         self.pref_currency_war.setCursorPosition(0)
         self.pref_abyss_strategy.setText(h.abyss_strategy)
         self.pref_abyss_strategy.setCursorPosition(0)
+        self.pref_cloud_queue.setCurrentText(h.cloud_queue_policy)
+        if self.pref_cloud_queue.lineEdit():
+            self.pref_cloud_queue.lineEdit().setCursorPosition(0)
         self.pref_event_focus.setText(h.event_focus)
         self.pref_event_focus.setCursorPosition(0)
         self.pref_borrow_support.setChecked(h.borrow_support)
@@ -924,6 +937,7 @@ class StudioWindow(QMainWindow):
         h.echo_of_war_target = self.pref_echo_target.text().strip()
         h.currency_war_strategy = self.pref_currency_war.text().strip()
         h.abyss_strategy = self.pref_abyss_strategy.text().strip()
+        h.cloud_queue_policy = self.pref_cloud_queue.currentText().strip()
         h.event_focus = self.pref_event_focus.text().strip()
         h.borrow_support = self.pref_borrow_support.isChecked()
         h.allow_use_fuel = self.pref_allow_fuel.isChecked()

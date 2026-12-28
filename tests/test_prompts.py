@@ -48,8 +48,13 @@ def test_hsr_48_currency_war_abyss_and_quests_rendered(tmp_path: Path):
     assert "异相仲裁" in abyss and "骑士" in abyss and "王棋" in abyss and "干涉密钥" in abyss
     assert "混沌回忆" in abyss and "虚构叙事" in abyss and "末日幻影" in abyss
 
-    quest = lib.render_system_prompt("story_main_quest", prefs)
+    quest = lib.render_system_prompt("story_main_quest", prefs, runtime_mode="browser_cloud")
     assert "4.8" in quest and "终末视界" in quest and "跳过" in quest and "来自胶卷的旅客" in quest
+    assert "自动进游状态机" in quest and "用户协议和隐私政策提示" in quest and "点击进入" in quest
+    assert "普通队列" in quest and "下一步 (1/3)" in quest
+
+    enter = lib.render_system_prompt("auto_enter_game", prefs, runtime_mode="browser_cloud")
+    assert "进入游戏" in enter and "我知道了 (3/3)" in enter
 
 
 def test_custom_prompt_persistence_and_reset(tmp_path: Path):

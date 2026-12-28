@@ -180,6 +180,7 @@ class TaskPreferences:
     echo_of_war_target: str = "最新解锁的历战余响周本（打满每周3次）"
     currency_war_strategy: str = "优先使用已导入攻略码高亮推荐牌；无攻略码时走「3群攻/2银河学者过渡 → 阿格莱雅1雅1鞋(3昼之半神+3能量+反重力皮靴)」或贝洛伯格造物引擎"
     abyss_strategy: str = "先快速通关跳低层，按弱点与环境自动配队推进混沌回忆/虚构叙事/末日幻影/异相仲裁（先打骑士关削弱王棋），打完一键领星琼与干涉密钥"
+    cloud_queue_policy: str = "优先点击「普通队列」（消耗免费时长，省星云币）；若普通队列未出现或无需排队则直接进入"
     event_focus: str = "优先领取签到奖励、双倍活动次数，再推进当前版本限时主活动"
     custom_global_notes: str = ""
 

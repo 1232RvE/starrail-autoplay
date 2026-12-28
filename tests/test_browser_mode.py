@@ -26,8 +26,9 @@ def test_cloud_browser_prompt_addendum_rendered(tmp_path: Path):
         runtime_mode="browser_cloud",
     )
     assert "云·星穹铁道" in rendered
-    assert "登录与验证红线" in rendered
-    assert "排队" in rendered
+    assert "自动进游状态机" in rendered
+    assert "选择排队队列" in rendered
+    assert "用户协议和隐私政策提示" in rendered
 
 
 def test_isolated_browser_cdp_capture_and_non_intrusive_input(tmp_path: Path):
