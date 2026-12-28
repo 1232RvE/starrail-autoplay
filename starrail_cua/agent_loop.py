@@ -157,7 +157,7 @@ class StarRailAgentEngine:
         if not text:
             return
         self._steer_queue.put(text)
-        self.cb.on_log("USER", f"实时指挥指令已注入：{text}")
+        self.cb.on_log("USER", f"已收到指令：{text}")
         # If paused waiting for user answer, automatically resume with their reply!
         if self.state in (AgentState.WAITING_USER, AgentState.PAUSED):
             self.resume()
@@ -175,7 +175,7 @@ class StarRailAgentEngine:
         self._pause_event.clear()
         if hasattr(self.driver, "last_agent_pos"):
             self.driver.last_agent_pos = None
-        self._set_state(AgentState.RUNNING, "继续执行中…")
+        self._set_state(AgentState.RUNNING, "继续运行...")
 
     def stop(self, reason: str = "已停止") -> None:
         self._stop_event.set()
@@ -210,7 +210,7 @@ class StarRailAgentEngine:
 
     def _run_queue(self) -> None:
         total = len(self._task_queue)
-        self._set_state(AgentState.RUNNING, f"准备启动任务队列（共 {total} 项）…")
+        self._set_state(AgentState.RUNNING, f"准备运行队列（共 {total} 项）")
         try:
             for idx, (task_id, ad_hoc) in enumerate(self._task_queue, start=1):
                 if self._stop_event.is_set():
@@ -333,7 +333,7 @@ class StarRailAgentEngine:
                 self._static_skips += 1
                 self._set_state(
                     AgentState.RUNNING,
-                    f"{task_name} · 画面静止节流中 ({self._static_skips}/{self.config.engine.max_static_skips})",
+                    f"{task_name} · 画面无变化 ({self._static_skips}/{self.config.engine.max_static_skips})",
                 )
                 self._interruptible_sleep(min(1.0, idle_wait_s))
                 continue
@@ -341,7 +341,7 @@ class StarRailAgentEngine:
 
             # Build FlashCUA-style timing & state stamp
             stamp = self._build_stamp(frame, is_game)
-            self._set_state(AgentState.RUNNING, f"{task_name} · 第 {step_num + 1} 步思考中…")
+            self._set_state(AgentState.RUNNING, f"{task_name} · 第 {step_num + 1} 步")
 
             try:
                 result = self.vlm.infer_turn(
@@ -354,8 +354,8 @@ class StarRailAgentEngine:
                     should_abort=lambda: self._stop_event.is_set() or self._pause_event.is_set(),
                 )
             except Exception as exc:
-                self.cb.on_log("ERROR", f"VLM 接口调用失败：{exc}")
-                self._set_state(AgentState.ERROR, f"AI 接口调用失败：{exc}")
+                self.cb.on_log("ERROR", f"模型接口调用失败：{exc}")
+                self._set_state(AgentState.ERROR, f"接口调用失败：{exc}")
                 return False
 
             if self._stop_event.is_set():
@@ -462,7 +462,7 @@ class StarRailAgentEngine:
                 return ("continue", 0.3)
 
             if step.kind == "text":
-                self.cb.on_log("ACTION", f'输入文本: "{step.text}"' + (" [干跑]" if dry else ""))
+                self.cb.on_log("ACTION", f'输入文本: "{step.text}"' + (" [试运行]" if dry else ""))
                 if not dry:
                     self.driver.type_text(step.text)
                 self._action_count += 1
@@ -489,16 +489,16 @@ class StarRailAgentEngine:
                 return ("fail", None)
 
             if name == "ask":
-                question = args[0] if args else "需要你的决定，请在悬浮窗回复指令。"
+                question = args[0] if args else "请确认下一步操作，在悬浮条输入回复后按回车。"
                 self.driver.release_all()
-                self.cb.on_log("ASK", f"AI 询问玩家：{question}")
-                self._set_state(AgentState.WAITING_USER, f"等待玩家回复：{question}")
+                self.cb.on_log("ASK", f"需要确认：{question}")
+                self._set_state(AgentState.WAITING_USER, f"等待回复：{question}")
                 self.cb.on_ask(question)
                 return ("ask", None)
 
             if name == "answer":
                 msg = args[0] if args else ""
-                self.cb.on_log("INFO", f"AI 回答：{msg}")
+                self.cb.on_log("INFO", f"模型回复：{msg}")
                 self._set_state(AgentState.RUNNING, msg or "已回复")
                 return ("continue", 0.5)
 

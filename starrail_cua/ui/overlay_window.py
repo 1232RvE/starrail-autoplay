@@ -265,7 +265,7 @@ class VisualOverlayWindow(QWidget):
                 font = QFont("Consolas", 12, QFont.Weight.Bold)
                 p.setFont(font)
                 fm = p.fontMetrics()
-                text = f"⌨ {v.label}"
+                text = f"[{v.label}]"
                 bw = fm.horizontalAdvance(text) + 32
                 bh = 36
                 bx = (self.width() - bw) / 2.0

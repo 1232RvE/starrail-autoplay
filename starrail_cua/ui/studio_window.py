@@ -183,9 +183,9 @@ class StudioWindow(QMainWindow):
 
         title_col = QVBoxLayout()
         title_col.setSpacing(2)
-        title_lbl = QLabel("✦ 星穹瞬行 · StarRail FlashCUA")
+        title_lbl = QLabel("星穹瞬行")
         title_lbl.setObjectName("AppTitle")
-        sub_lbl = QLabel("FlashCUA RIL 实时视觉引擎 × Skydive 悬浮操控 · 《崩坏：星穹铁道》全自动 AI 助手")
+        sub_lbl = QLabel("崩坏：星穹铁道 视觉自动操作工具")
         sub_lbl.setObjectName("AppSub")
         title_col.addWidget(title_lbl)
         title_col.addWidget(sub_lbl)
@@ -193,33 +193,33 @@ class StudioWindow(QMainWindow):
         h_layout.addStretch(1)
 
         self.mode_combo = QComboBox()
-        self.mode_combo.setMinimumWidth(235)
-        self.mode_combo.addItem("🌐 内置云浏览器（不占键鼠）", "browser_cloud")
-        self.mode_combo.addItem("🖥 本地客户端 (StarRail.exe)", "desktop_native")
+        self.mode_combo.setMinimumWidth(220)
+        self.mode_combo.addItem("内置云游戏（后台运行）", "browser_cloud")
+        self.mode_combo.addItem("本地客户端 (StarRail.exe)", "desktop_native")
         self.mode_combo.currentIndexChanged.connect(self._on_runtime_mode_changed)
         h_layout.addWidget(self.mode_combo)
 
-        self.game_badge = QLabel("○ 检测运行环境…")
+        self.game_badge = QLabel("检测环境中...")
         self.game_badge.setObjectName("BadgeWarn")
         h_layout.addWidget(self.game_badge)
 
-        self.admin_badge = QLabel("🛡 管理员已就绪" if is_admin() else "⚠ 非管理员模式")
+        self.admin_badge = QLabel("管理员权限" if is_admin() else "普通权限")
         self.admin_badge.setObjectName("BadgeOk" if is_admin() else "BadgeWarn")
         h_layout.addWidget(self.admin_badge)
 
         self.admin_btn = QPushButton("以管理员重启")
         self.admin_btn.setObjectName("AccentBtn")
-        self.admin_btn.setToolTip("仅「本地 PC 客户端模式」需管理员提权；「内置云游戏浏览器模式」无需管理员权限！")
+        self.admin_btn.setToolTip("仅本地 PC 客户端模式需要管理员权限，内置云游戏模式不需要")
         self.admin_btn.clicked.connect(self._request_admin_restart)
         self.admin_btn.setVisible(not is_admin())
         h_layout.addWidget(self.admin_btn)
 
-        self.dry_run_chk = QCheckBox("干跑演练")
-        self.dry_run_chk.setToolTip("开启后仅在透明覆盖层高亮 AI 准备点击的位置，不发送真实键鼠输入，适合安全测试提示词")
+        self.dry_run_chk = QCheckBox("试运行")
+        self.dry_run_chk.setToolTip("仅在画面上标记点击位置，不执行真实点击和按键")
         self.dry_run_chk.toggled.connect(self._on_dry_run_toggled)
         h_layout.addWidget(self.dry_run_chk)
 
-        self.hud_toggle_btn = QPushButton("悬浮胶囊")
+        self.hud_toggle_btn = QPushButton("悬浮条")
         self.hud_toggle_btn.setCheckable(True)
         self.hud_toggle_btn.setChecked(self.config.engine.show_hud)
         self.hud_toggle_btn.clicked.connect(self._toggle_hud)
@@ -238,22 +238,22 @@ class StudioWindow(QMainWindow):
         )
         self.browser_panel.status_changed.connect(self._on_browser_status_changed)
 
-        self.tabs.addTab(self._build_mission_tab(), "🚀 任务中心")
-        self.tabs.addTab(self.browser_panel, "🌐 内置云游戏浏览器")
-        self.tabs.addTab(self._build_prompt_tab(), "📝 提示词工坊")
-        self.tabs.addTab(self._build_monitor_tab(), "👁 实时监视器")
-        self.tabs.addTab(self._build_settings_tab(), "⚙ AI 与引擎配置")
+        self.tabs.addTab(self._build_mission_tab(), "任务")
+        self.tabs.addTab(self.browser_panel, "云游戏")
+        self.tabs.addTab(self._build_prompt_tab(), "提示词")
+        self.tabs.addTab(self._build_monitor_tab(), "运行监控")
+        self.tabs.addTab(self._build_settings_tab(), "设置")
 
         # Bottom Status Bar
         footer = QFrame()
         footer.setStyleSheet("background-color: #0F1629; border-top: 1px solid #1F2C4C;")
         f_layout = QHBoxLayout(footer)
         f_layout.setContentsMargins(16, 6, 16, 6)
-        self.footer_status = QLabel("状态：待命中 · 按 F12 或 Ctrl+Shift+X 可随时全局急停")
+        self.footer_status = QLabel("待机中  |  紧急停止：F12 或 Ctrl+Shift+X")
         self.footer_status.setObjectName("MutedLabel")
         f_layout.addWidget(self.footer_status, 1)
 
-        self.footer_tokens = QLabel("累计消耗：0 Tokens")
+        self.footer_tokens = QLabel("已用 Token：0")
         self.footer_tokens.setStyleSheet("color: #7DD3FC; font-family: Consolas; font-size: 12px;")
         f_layout.addWidget(self.footer_tokens)
         main_layout.addWidget(footer)
@@ -302,35 +302,35 @@ class StudioWindow(QMainWindow):
         right = QVBoxLayout()
         right.setSpacing(10)
 
-        pref_box = QGroupBox("崩铁任务参数（自动注入提示词）")
+        pref_box = QGroupBox("任务参数")
         pf = QFormLayout(pref_box)
         pf.setSpacing(8)
 
         self.pref_stamina_target = QLineEdit()
-        self.pref_stamina_target.setPlaceholderText("例：侵蚀隧洞·睿治之径 / 拟造花萼（赤）毁灭之蕾")
-        pf.addRow("清体力副本：", self.pref_stamina_target)
+        self.pref_stamina_target.setPlaceholderText("例如：侵蚀隧洞·睿治之径 / 拟造花萼（赤）毁灭之蕾")
+        pf.addRow("目标副本：", self.pref_stamina_target)
 
         self.pref_stamina_runs = QLineEdit()
-        self.pref_stamina_runs.setPlaceholderText("例：清空当前开拓力 / 刷 3 次")
-        pf.addRow("刷取范围：", self.pref_stamina_runs)
+        self.pref_stamina_runs.setPlaceholderText("例如：清完当前开拓力 / 刷 3 次")
+        pf.addRow("刷取规则：", self.pref_stamina_runs)
 
         self.pref_story_mode = QComboBox()
         self.pref_story_mode.setEditable(True)
         self.pref_story_mode.addItems(
             [
-                "极速推进模式（优先点击右上角跳过按钮；无跳过时高频推进对话，自动选择选项）",
-                "沉浸协助模式（自动推进常规对话，遇到关键分支选项时弹窗询问玩家）",
+                "快速过剧情（有跳过直接点跳过，无跳过连点对话）",
+                "常规推进（自动点对话，遇到重要分支弹窗确认）",
             ]
         )
-        pf.addRow("剧情模式：", self.pref_story_mode)
+        pf.addRow("剧情处理：", self.pref_story_mode)
 
         self.pref_universe_mode = QComboBox()
         self.pref_universe_mode.setEditable(True)
         self.pref_universe_mode.addItems(
             [
-                "差分宇宙 · 周期演算（优先拿满每周积分奖励）",
-                "差分宇宙 · 常规演算（刷取周常积分与图鉴）",
-                "模拟宇宙 · 常规世界刷取",
+                "差分宇宙 · 周期演算（刷满周积分）",
+                "差分宇宙 · 常规演算",
+                "模拟宇宙 · 常规世界",
             ]
         )
         pf.addRow("宇宙模式：", self.pref_universe_mode)
@@ -342,41 +342,41 @@ class StudioWindow(QMainWindow):
         pf.addRow("货币战争：", self.pref_currency_war)
 
         self.pref_abyss_strategy = QLineEdit()
-        pf.addRow("深渊攻坚：", self.pref_abyss_strategy)
+        pf.addRow("逐光捡金：", self.pref_abyss_strategy)
 
         self.pref_cloud_queue = QComboBox()
         self.pref_cloud_queue.setEditable(True)
         self.pref_cloud_queue.addItems(
             [
-                "优先点击「普通队列」（消耗免费时长，省星云币）；若普通队列未出现或无需排队则直接进入",
-                "优先点击「星云币时长快速通道队列」（<15秒极速进游，消耗星云币时长）",
+                "优先选普通队列（用免费时长）；无需排队时直接进",
+                "优先选星云币快速通道队列（消耗星云币时长）",
             ]
         )
         pf.addRow("云游排队：", self.pref_cloud_queue)
 
         self.pref_event_focus = QLineEdit()
-        pf.addRow("活动策略：", self.pref_event_focus)
+        pf.addRow("活动处理：", self.pref_event_focus)
 
         chk_row = QHBoxLayout()
-        self.pref_borrow_support = QCheckBox("优先借支援")
-        self.pref_allow_fuel = QCheckBox("允许吃燃料")
-        self.pref_allow_reserve = QCheckBox("允许用后备体力")
+        self.pref_borrow_support = QCheckBox("借支援")
+        self.pref_allow_fuel = QCheckBox("用燃料")
+        self.pref_allow_reserve = QCheckBox("用后备体力")
         chk_row.addWidget(self.pref_borrow_support)
         chk_row.addWidget(self.pref_allow_fuel)
         chk_row.addWidget(self.pref_allow_reserve)
-        pf.addRow("体力/支援：", chk_row)
+        pf.addRow("选项：", chk_row)
 
         self.adhoc_input = QLineEdit()
-        self.adhoc_input.setPlaceholderText("可选：本次附加指令（如「先领邮箱再刷流萤遗器本」）")
-        pf.addRow("本次附言：", self.adhoc_input)
+        self.adhoc_input.setPlaceholderText("可选：本次临时补充的要求（如：先领邮箱再刷流萤遗器本）")
+        pf.addRow("附加要求：", self.adhoc_input)
 
-        save_pref_btn = QPushButton("保存任务参数")
+        save_pref_btn = QPushButton("保存参数")
         save_pref_btn.clicked.connect(self._save_hsr_prefs)
         pf.addRow("", save_pref_btn)
         right.addWidget(pref_box)
 
         # Queue Panel
-        q_box = QGroupBox("一条龙任务队列")
+        q_box = QGroupBox("任务队列")
         ql = QVBoxLayout(q_box)
         ql.setSpacing(8)
 
@@ -398,17 +398,17 @@ class StudioWindow(QMainWindow):
         ql.addLayout(q_tools)
 
         act_row = QHBoxLayout()
-        self.run_queue_btn = QPushButton("✦ 启动任务队列")
+        self.run_queue_btn = QPushButton("运行队列")
         self.run_queue_btn.setObjectName("PrimaryBtn")
         self.run_queue_btn.clicked.connect(self._run_queue)
         act_row.addWidget(self.run_queue_btn, 2)
 
-        self.pause_btn = QPushButton("⏸ 暂停")
+        self.pause_btn = QPushButton("暂停")
         self.pause_btn.clicked.connect(self._toggle_pause)
         self.pause_btn.setEnabled(False)
         act_row.addWidget(self.pause_btn, 1)
 
-        self.stop_btn = QPushButton("⏹ 急停 (F12)")
+        self.stop_btn = QPushButton("停止 (F12)")
         self.stop_btn.setObjectName("DangerBtn")
         self.stop_btn.clicked.connect(self._stop_agent)
         act_row.addWidget(self.stop_btn, 1)
@@ -432,7 +432,7 @@ class StudioWindow(QMainWindow):
         ll.setContentsMargins(0, 0, 8, 0)
         ll.setSpacing(8)
 
-        lbl = QLabel("提示词列表（可直接编辑每一项）")
+        lbl = QLabel("提示词列表")
         lbl.setObjectName("SectionTitle")
         ll.addWidget(lbl)
 
@@ -442,7 +442,7 @@ class StudioWindow(QMainWindow):
         self.prompt_list.currentItemChanged.connect(self._on_prompt_selected)
         ll.addWidget(self.prompt_list, 1)
 
-        btn_new = QPushButton("+ 新建自定义崩铁任务提示词")
+        btn_new = QPushButton("+ 新建自定义任务")
         btn_new.setObjectName("AccentBtn")
         btn_new.clicked.connect(self._create_custom_prompt)
         ll.addWidget(btn_new)
@@ -471,14 +471,14 @@ class StudioWindow(QMainWindow):
         meta_grid.addWidget(self.pe_name, 0, 1)
         meta_grid.addWidget(QLabel("分类："), 0, 2)
         meta_grid.addWidget(self.pe_category, 0, 3)
-        meta_grid.addWidget(QLabel("空闲轮询："), 0, 4)
+        meta_grid.addWidget(QLabel("空闲间隔："), 0, 4)
         meta_grid.addWidget(self.pe_idle_ms, 0, 5)
-        meta_grid.addWidget(QLabel("简介："), 1, 0)
+        meta_grid.addWidget(QLabel("说明："), 1, 0)
         meta_grid.addWidget(self.pe_desc, 1, 1, 1, 5)
         rl.addLayout(meta_grid)
 
         hint = QLabel(
-            "可用动态变量：{stamina_target}  {stamina_runs}  {support_policy}  {fuel_policy}  "
+            "可用变量：{stamina_target}  {stamina_runs}  {support_policy}  {fuel_policy}  "
             "{story_mode}  {universe_mode}  {echo_of_war_target}  {currency_war_strategy}  "
             "{abyss_strategy}  {cloud_queue_policy}  {event_focus}  {custom_notes}"
         )
@@ -491,21 +491,21 @@ class StudioWindow(QMainWindow):
         rl.addWidget(self.pe_editor, 1)
 
         pe_btns = QHBoxLayout()
-        btn_save = QPushButton("💾 保存提示词")
+        btn_save = QPushButton("保存")
         btn_save.setObjectName("PrimaryBtn")
         btn_save.clicked.connect(self._save_current_prompt)
         pe_btns.addWidget(btn_save)
 
-        btn_preview = QPushButton("👁 预览最终发给 AI 的完整提示词")
+        btn_preview = QPushButton("预览完整提示词")
         btn_preview.setObjectName("AccentBtn")
         btn_preview.clicked.connect(self._preview_rendered_prompt)
         pe_btns.addWidget(btn_preview)
 
-        btn_reset = QPushButton("↺ 恢复此项默认")
+        btn_reset = QPushButton("恢复默认")
         btn_reset.clicked.connect(self._reset_current_prompt)
         pe_btns.addWidget(btn_reset)
 
-        self.pe_delete_btn = QPushButton("🗑 删除自定义")
+        self.pe_delete_btn = QPushButton("删除")
         self.pe_delete_btn.setObjectName("DangerBtn")
         self.pe_delete_btn.clicked.connect(self._delete_current_prompt)
         pe_btns.addWidget(self.pe_delete_btn)
@@ -527,11 +527,11 @@ class StudioWindow(QMainWindow):
         # Telemetry metrics row
         metrics_row = QHBoxLayout()
         metrics_row.setSpacing(10)
-        self.m_cap = self._make_metric_card("截屏耗时", "-- ms")
-        self.m_ttft = self._make_metric_card("AI 首字延迟 (TTFT)", "-- ms")
-        self.m_total = self._make_metric_card("单步总耗时", "-- ms")
-        self.m_diff = self._make_metric_card("帧间像素变化", "--")
-        self.m_tok = self._make_metric_card("累计 Tokens", "0")
+        self.m_cap = self._make_metric_card("截图耗时", "-- ms")
+        self.m_ttft = self._make_metric_card("首字延迟", "-- ms")
+        self.m_total = self._make_metric_card("单步耗时", "-- ms")
+        self.m_diff = self._make_metric_card("画面变化", "--")
+        self.m_tok = self._make_metric_card("累计 Token", "0")
         for card in (self.m_cap, self.m_ttft, self.m_total, self.m_diff, self.m_tok):
             metrics_row.addWidget(card)
         layout.addLayout(metrics_row)
@@ -543,11 +543,11 @@ class StudioWindow(QMainWindow):
         prev_frame.setObjectName("Card")
         pl = QVBoxLayout(prev_frame)
         pl.setContentsMargins(10, 10, 10, 10)
-        pl_title = QLabel("AI 视觉输入实时画面（已自动隐藏悬浮窗与覆盖层）")
+        pl_title = QLabel("当前画面")
         pl_title.setObjectName("SectionTitle")
         pl.addWidget(pl_title)
 
-        self.preview_label = QLabel("启动任务后将实时显示发给视觉模型的游戏帧")
+        self.preview_label = QLabel("运行任务后显示当前截取的游戏画面")
         self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview_label.setMinimumSize(460, 270)
         self.preview_label.setStyleSheet(
@@ -555,14 +555,14 @@ class StudioWindow(QMainWindow):
         )
         pl.addWidget(self.preview_label, 1)
 
-        self.live_stream_lbl = QLabel("实时流式思考：等待任务启动…")
+        self.live_stream_lbl = QLabel("模型输出：等待运行")
         self.live_stream_lbl.setWordWrap(True)
         self.live_stream_lbl.setStyleSheet(
             "background-color: #0D1426; border: 1px solid #243357; border-radius: 6px; padding: 8px; color: #7DD3FC;"
         )
         pl.addWidget(self.live_stream_lbl)
 
-        self.mem_title_lbl = QLabel("🧠 长期滚动记忆摘要（边压缩边摘要 · 已压缩 0 轮）")
+        self.mem_title_lbl = QLabel("历史记忆摘要（已压缩 0 轮）")
         self.mem_title_lbl.setObjectName("SectionTitle")
         pl.addWidget(self.mem_title_lbl)
 
@@ -570,7 +570,7 @@ class StudioWindow(QMainWindow):
         self.memory_view.setReadOnly(True)
         self.memory_view.setMaximumHeight(115)
         self.memory_view.setPlaceholderText(
-            "当对话超过历史窗口上限时，系统会自动将较早轮次边压缩边提炼为结构化摘要（已完成/当前进度/玩家叮嘱/避坑记录），后台异步执行零延迟。"
+            "超出历史窗口的旧步骤会自动在后台压缩成简短摘要显示在这里。"
         )
         pl.addWidget(self.memory_view)
         mid.addWidget(prev_frame)
@@ -580,11 +580,11 @@ class StudioWindow(QMainWindow):
         ll = QVBoxLayout(log_frame)
         ll.setContentsMargins(10, 10, 10, 10)
         lh = QHBoxLayout()
-        l_title = QLabel("RIL 动作时间线与运行日志")
+        l_title = QLabel("执行日志")
         l_title.setObjectName("SectionTitle")
         lh.addWidget(l_title)
         lh.addStretch(1)
-        clr_log_btn = QPushButton("清空日志")
+        clr_log_btn = QPushButton("清空")
         clr_log_btn.clicked.connect(lambda: self.log_view.clear())
         lh.addWidget(clr_log_btn)
         ll.addLayout(lh)
@@ -601,11 +601,11 @@ class StudioWindow(QMainWindow):
         steer_row = QHBoxLayout()
         self.monitor_steer_box = QLineEdit()
         self.monitor_steer_box.setPlaceholderText(
-            "✦ 实时插话指挥（类似 Skydive）：直接输入文字按回车，AI 会在下一帧立刻调整操作…"
+            "运行中可直接输入指令按回车介入；空闲时回车将按此指令直接运行"
         )
         self.monitor_steer_box.returnPressed.connect(self._submit_monitor_steer)
         steer_row.addWidget(self.monitor_steer_box, 1)
-        steer_btn = QPushButton("立即发送指令")
+        steer_btn = QPushButton("发送")
         steer_btn.setObjectName("PrimaryBtn")
         steer_btn.clicked.connect(self._submit_monitor_steer)
         steer_row.addWidget(steer_btn)
@@ -645,7 +645,7 @@ class StudioWindow(QMainWindow):
         layout.setSpacing(14)
 
         # Group 1: AI Model API
-        m_box = QGroupBox("视觉大模型接入配置（支持 OpenAI 兼容 / 通义千问 VL / Gemini / DeepSeek / 本地 vLLM / Ollama）")
+        m_box = QGroupBox("模型接口")
         mf = QFormLayout(m_box)
         mf.setSpacing(10)
 
@@ -653,7 +653,7 @@ class StudioWindow(QMainWindow):
         for pid, info in PROVIDER_PRESETS.items():
             self.cfg_preset.addItem(info["label"], pid)
         self.cfg_preset.currentIndexChanged.connect(self._on_preset_changed)
-        mf.addRow("服务商预设：", self.cfg_preset)
+        mf.addRow("预设：", self.cfg_preset)
 
         self.cfg_preset_note = QLabel("")
         self.cfg_preset_note.setObjectName("MutedLabel")
@@ -661,14 +661,14 @@ class StudioWindow(QMainWindow):
         mf.addRow("", self.cfg_preset_note)
 
         self.cfg_base_url = QLineEdit()
-        mf.addRow("API Base URL：", self.cfg_base_url)
+        mf.addRow("接口地址：", self.cfg_base_url)
 
         key_row = QHBoxLayout()
         self.cfg_api_key = QLineEdit()
         self.cfg_api_key.setEchoMode(QLineEdit.EchoMode.Password)
-        self.cfg_api_key.setPlaceholderText("粘贴你的 API Key（本地 Ollama/vLLM 可留空）")
+        self.cfg_api_key.setPlaceholderText("填写 API Key，本地模型可留空")
         key_row.addWidget(self.cfg_api_key, 1)
-        toggle_key_btn = QPushButton("显示/隐藏")
+        toggle_key_btn = QPushButton("显示")
         toggle_key_btn.clicked.connect(
             lambda: self.cfg_api_key.setEchoMode(
                 QLineEdit.EchoMode.Normal
@@ -680,19 +680,19 @@ class StudioWindow(QMainWindow):
         mf.addRow("API Key：", key_row)
 
         self.cfg_model = QLineEdit()
-        mf.addRow("视觉模型名：", self.cfg_model)
+        mf.addRow("模型名称：", self.cfg_model)
 
         self.cfg_coord_mode = QComboBox()
-        self.cfg_coord_mode.addItem("1280×720 像素坐标（FlashCUA 实测 Qwen-VL / GPT 最佳）", "pixels_720p")
-        self.cfg_coord_mode.addItem("0..999 归一化网格（Gemini / 通用视觉定位推荐）", "grid_1000")
-        mf.addRow("坐标映射模式：", self.cfg_coord_mode)
+        self.cfg_coord_mode.addItem("1280×720 像素坐标（DeepSeek / Qwen / GPT 常用）", "pixels_720p")
+        self.cfg_coord_mode.addItem("0..999 归一化网格（Gemini 常用）", "grid_1000")
+        mf.addRow("坐标系：", self.cfg_coord_mode)
 
         self.cfg_reasoning_effort = QComboBox()
-        self.cfg_reasoning_effort.addItem("none（关闭深度思考 · 实时操控延迟最低，推荐！）", "none")
-        self.cfg_reasoning_effort.addItem("low（轻量思考 · 速度与复杂解谜平衡）", "low")
-        self.cfg_reasoning_effort.addItem("medium（中等思考 · 复杂剧情/解谜）", "medium")
-        self.cfg_reasoning_effort.addItem("default（不传参数 · 使用模型默认行为）", "default")
-        mf.addRow("推理思考强度：", self.cfg_reasoning_effort)
+        self.cfg_reasoning_effort.addItem("关闭 (none) — 响应最快", "none")
+        self.cfg_reasoning_effort.addItem("低 (low) — 兼顾速度与推理", "low")
+        self.cfg_reasoning_effort.addItem("中 (medium) — 复杂解谜", "medium")
+        self.cfg_reasoning_effort.addItem("默认 (default) — 不传该参数", "default")
+        mf.addRow("思考深度：", self.cfg_reasoning_effort)
 
         params_row = QHBoxLayout()
         self.cfg_temp = QDoubleSpinBox()
@@ -701,36 +701,36 @@ class StudioWindow(QMainWindow):
         self.cfg_max_tok = QSpinBox()
         self.cfg_max_tok.setRange(64, 4096)
         self.cfg_max_tok.setSingleStep(64)
-        self.cfg_stream = QCheckBox("开启 SSE 流式解析与提前截断（降低延迟）")
+        self.cfg_stream = QCheckBox("流式输出并提前截断")
         params_row.addWidget(QLabel("Temperature:"))
         params_row.addWidget(self.cfg_temp)
         params_row.addWidget(QLabel("Max Tokens:"))
         params_row.addWidget(self.cfg_max_tok)
         params_row.addWidget(self.cfg_stream)
         params_row.addStretch(1)
-        mf.addRow("采样与流式：", params_row)
+        mf.addRow("请求参数：", params_row)
 
         test_row = QHBoxLayout()
-        self.test_conn_btn = QPushButton("🔌 测试 AI 连接")
+        self.test_conn_btn = QPushButton("测试连接")
         self.test_conn_btn.setObjectName("AccentBtn")
         self.test_conn_btn.clicked.connect(self._test_ai_connection)
         self.test_conn_lbl = QLabel("")
         self.test_conn_lbl.setObjectName("MutedLabel")
         test_row.addWidget(self.test_conn_btn)
         test_row.addWidget(self.test_conn_lbl, 1)
-        mf.addRow("连通性验证：", test_row)
+        mf.addRow("连接测试：", test_row)
 
         layout.addWidget(m_box)
 
-        # Group 2: FlashCUA Engine & Token Saving
-        e_box = QGroupBox("FlashCUA 极速视觉循环、省 Token 优化与安全设置")
+        # Group 2: Engine & Safety
+        e_box = QGroupBox("运行与安全")
         ef = QFormLayout(e_box)
         ef.setSpacing(10)
 
         self.cfg_capture_mode = QComboBox()
-        self.cfg_capture_mode.addItem("自动锁定《崩坏：星穹铁道》游戏窗口客户区（推荐）", "game_window")
-        self.cfg_capture_mode.addItem("捕获主显示器全屏", "primary_monitor")
-        ef.addRow("截屏目标：", self.cfg_capture_mode)
+        self.cfg_capture_mode.addItem("锁定《崩坏：星穹铁道》窗口（推荐）", "game_window")
+        self.cfg_capture_mode.addItem("主显示器全屏", "primary_monitor")
+        ef.addRow("截屏范围：", self.cfg_capture_mode)
 
         timing_row = QHBoxLayout()
         self.cfg_loop_ms = QSpinBox()
@@ -746,12 +746,12 @@ class StudioWindow(QMainWindow):
         self.cfg_max_steps.setSingleStep(20)
         timing_row.addWidget(QLabel("操作间隔:"))
         timing_row.addWidget(self.cfg_loop_ms)
-        timing_row.addWidget(QLabel("默认等待:"))
+        timing_row.addWidget(QLabel("等待间隔:"))
         timing_row.addWidget(self.cfg_idle_ms)
-        timing_row.addWidget(QLabel("单任务步数上限:"))
+        timing_row.addWidget(QLabel("步数上限:"))
         timing_row.addWidget(self.cfg_max_steps)
         timing_row.addStretch(1)
-        ef.addRow("节拍控制：", timing_row)
+        ef.addRow("运行频率：", timing_row)
 
         ctx_row = QHBoxLayout()
         self.cfg_thumbs = QSpinBox()
@@ -760,19 +760,19 @@ class StudioWindow(QMainWindow):
         self.cfg_hist_turns.setRange(4, 50)
         self.cfg_jpeg_q = QSpinBox()
         self.cfg_jpeg_q.setRange(45, 95)
-        self.cfg_rolling_summary = QCheckBox("开启边压缩边摘要（后台异步提炼长记忆）")
-        ctx_row.addWidget(QLabel("历史缩略图帧数(448×256):"))
+        self.cfg_rolling_summary = QCheckBox("后台压缩历史摘要")
+        ctx_row.addWidget(QLabel("缩略图保留帧数:"))
         ctx_row.addWidget(self.cfg_thumbs)
-        ctx_row.addWidget(QLabel("历史窗口上限:"))
+        ctx_row.addWidget(QLabel("上下文轮数:"))
         ctx_row.addWidget(self.cfg_hist_turns)
         ctx_row.addWidget(QLabel("JPEG 质量:"))
         ctx_row.addWidget(self.cfg_jpeg_q)
         ctx_row.addWidget(self.cfg_rolling_summary)
         ctx_row.addStretch(1)
-        ef.addRow("FlashCUA 上下文与长记忆：", ctx_row)
+        ef.addRow("上下文管理：", ctx_row)
 
         diff_row = QHBoxLayout()
-        self.cfg_skip_static = QCheckBox("开启静止帧节流（黑屏加载/界面无变化时跳过重复调用，大幅省 Token）")
+        self.cfg_skip_static = QCheckBox("画面无变化时跳过请求")
         self.cfg_static_thresh = QDoubleSpinBox()
         self.cfg_static_thresh.setRange(0.1, 15.0)
         self.cfg_static_thresh.setSingleStep(0.2)
@@ -780,29 +780,29 @@ class StudioWindow(QMainWindow):
         diff_row.addWidget(QLabel("变化阈值:"))
         diff_row.addWidget(self.cfg_static_thresh)
         diff_row.addStretch(1)
-        ef.addRow("智能省流：", diff_row)
+        ef.addRow("静止帧跳过：", diff_row)
 
         safe_row = QHBoxLayout()
-        self.cfg_pause_mouse = QCheckBox("手动抢鼠标自动暂停")
-        self.cfg_exclude_cap = QCheckBox("对 AI 隐身悬浮窗与覆盖层 (WDA_EXCLUDEFROMCAPTURE)")
-        self.cfg_show_overlay = QCheckBox("开启点击波纹与标注覆盖层")
-        self.cfg_save_logs = QCheckBox("保存 JSONL 会话轨迹日志")
+        self.cfg_pause_mouse = QCheckBox("移动鼠标自动暂停")
+        self.cfg_exclude_cap = QCheckBox("截屏隐藏悬浮条与标注")
+        self.cfg_show_overlay = QCheckBox("显示点击标注层")
+        self.cfg_save_logs = QCheckBox("保存运行日志 (JSONL)")
         for c in (self.cfg_pause_mouse, self.cfg_exclude_cap, self.cfg_show_overlay, self.cfg_save_logs):
             safe_row.addWidget(c)
         safe_row.addStretch(1)
-        ef.addRow("安全与视觉：", safe_row)
+        ef.addRow("安全与显示：", safe_row)
 
         self.cfg_global_notes = QPlainTextEdit()
         self.cfg_global_notes.setMaximumHeight(85)
         self.cfg_global_notes.setPlaceholderText(
-            "可选：填写长期附加给 AI 的个人习惯，例如「主力配队是 1 号位黄泉，遇普通小怪优先按 E 斩杀」「每天只清到剩 40 体力」"
+            "可选：补充个人习惯，例如「主力是 1 号位黄泉，小怪直接按 E」「体力留 40 不清完」"
         )
-        ef.addRow("全局个人规则：", self.cfg_global_notes)
+        ef.addRow("附加规则：", self.cfg_global_notes)
 
         layout.addWidget(e_box)
 
         save_row = QHBoxLayout()
-        btn_save_cfg = QPushButton("💾 保存全部设置")
+        btn_save_cfg = QPushButton("保存设置")
         btn_save_cfg.setObjectName("PrimaryBtn")
         btn_save_cfg.clicked.connect(self._save_settings_from_ui)
         save_row.addWidget(btn_save_cfg)
@@ -950,13 +950,13 @@ class StudioWindow(QMainWindow):
     def _save_settings_from_ui(self) -> None:
         self._sync_ui_to_config()
         self.config.save()
-        self._append_log("INFO", "已保存 AI 模型与引擎配置。")
-        QMessageBox.information(self, "保存成功", "AI 模型与引擎配置已保存到 config.json。")
+        self._append_log("INFO", "设置已保存。")
+        QMessageBox.information(self, "提示", "设置已保存。")
 
     def _save_hsr_prefs(self) -> None:
         self._sync_ui_to_config()
         self.config.save()
-        self._append_log("INFO", "已保存崩铁任务参数（将在下次运行或预览提示词时生效）。")
+        self._append_log("INFO", "任务参数已保存。")
 
     def _on_preset_changed(self) -> None:
         pid = str(self.cfg_preset.currentData() or "")
@@ -977,7 +977,7 @@ class StudioWindow(QMainWindow):
     def _test_ai_connection(self) -> None:
         self._sync_ui_to_config()
         self.test_conn_btn.setEnabled(False)
-        self.test_conn_lbl.setText("正在向模型端点发送探测请求…")
+        self.test_conn_lbl.setText("正在测试连接...")
 
         def _worker() -> None:
             self.engine.vlm.model_cfg = self.config.model
@@ -1048,7 +1048,7 @@ class StudioWindow(QMainWindow):
             btn_row.setSpacing(8)
             btn_row.addStretch(1)
 
-            btn_edit = QPushButton("查看 / 编辑提示词")
+            btn_edit = QPushButton("编辑提示词")
             btn_edit.clicked.connect(lambda _c, tid=task.id: self._jump_to_prompt(tid))
             btn_row.addWidget(btn_edit)
 
@@ -1056,7 +1056,7 @@ class StudioWindow(QMainWindow):
             btn_add.clicked.connect(lambda _c, tid=task.id: self._add_to_queue(tid))
             btn_row.addWidget(btn_add)
 
-            btn_run = QPushButton("▶ 立即运行")
+            btn_run = QPushButton("运行")
             btn_run.setObjectName("PrimaryBtn")
             btn_run.clicked.connect(lambda _c, tid=task.id: self._run_single_now(tid))
             btn_row.addWidget(btn_run)
@@ -1095,8 +1095,8 @@ class StudioWindow(QMainWindow):
         if not self.config.model.base_url.strip() or not self.config.model.model.strip():
             QMessageBox.warning(
                 self,
-                "请先配置 AI 模型",
-                "请先在「⚙ AI 与引擎配置」中填写 API Base URL 和视觉模型名称！",
+                "模型未配置",
+                "请先在「设置」中填写接口地址和模型名称。",
             )
             self.tabs.setCurrentIndex(4)
             return False
@@ -1107,8 +1107,8 @@ class StudioWindow(QMainWindow):
         if not is_local and not self.config.model.api_key.strip():
             QMessageBox.warning(
                 self,
-                "未填写 API Key",
-                "你选择了云端模型接口但尚未填写 API Key。请在「⚙ AI 与引擎配置」中填写 API Key 后再启动。",
+                "缺少 API Key",
+                "当前使用的是云端接口，请先在「设置」中填写 API Key。",
             )
             self.tabs.setCurrentIndex(4)
             return False
@@ -1136,7 +1136,7 @@ class StudioWindow(QMainWindow):
             tasks.append((tid, ad_hoc))
             ids.append(tid)
         if not tasks:
-            QMessageBox.information(self, "队列为空", "请先点击左侧任务卡片的「+ 队列」或直接点击「▶ 立即运行」。")
+            QMessageBox.information(self, "提示", "队列为空，请先点击左侧任务的「+ 加入队列」，或直接点「运行」。")
             return
         self.config.last_task_ids = ids
         self.config.save()
@@ -1159,8 +1159,8 @@ class StudioWindow(QMainWindow):
 
     def _on_emergency_stop(self, hotkey: str) -> None:
         if self.engine.is_running():
-            self.engine.stop(f"全局热键 {hotkey} 急停触发！")
-            self._append_log("WARN", f"已通过全局急停热键 [{hotkey}] 立即中止操作并释放全部按键。")
+            self.engine.stop(f"快捷键 {hotkey} 已停止运行")
+            self._append_log("WARN", f"已通过快捷键 [{hotkey}] 停止并释放按键。")
 
     def _on_steer_submitted(self, text: str) -> None:
         if self.engine.is_running():
@@ -1184,7 +1184,7 @@ class StudioWindow(QMainWindow):
         self.prompt_list.blockSignals(True)
         self.prompt_list.clear()
 
-        core_item = QListWidgetItem("★ [核心系统] RIL 指令 + 崩铁快捷键 + 安全红线")
+        core_item = QListWidgetItem("[系统] 基础操作规则与安全限制")
         core_item.setData(Qt.ItemDataRole.UserRole, self.CORE_PROMPT_KEY)
         self.prompt_list.addItem(core_item)
 
@@ -1211,11 +1211,11 @@ class StudioWindow(QMainWindow):
     def _load_prompt_into_editor(self, key: str) -> None:
         self._current_prompt_key = key
         if key == self.CORE_PROMPT_KEY:
-            self.pe_name.setText("核心系统提示词（所有任务共享）")
+            self.pe_name.setText("系统提示词（全局共享）")
             self.pe_name.setEnabled(False)
             self.pe_category.setEnabled(False)
             self.pe_idle_ms.setEnabled(False)
-            self.pe_desc.setText("包含 FlashCUA RIL 语法、时序纪律、崩铁 PC 快捷键与资产安全红线")
+            self.pe_desc.setText("包含操作指令格式、崩铁快捷键与账号安全限制")
             self.pe_desc.setEnabled(False)
             self.pe_editor.setPlainText(self.prompts.core_system_prompt)
             self.pe_delete_btn.setEnabled(False)
@@ -1262,10 +1262,10 @@ class StudioWindow(QMainWindow):
             self._refresh_task_cards()
             self._refresh_prompt_list(select_key=old.id)
         self._append_log("INFO", f"已保存提示词：{self.pe_name.text()}")
-        QMessageBox.information(self, "已保存", "提示词修改已保存到 user_prompts.json。")
+        QMessageBox.information(self, "提示", "提示词已保存。")
 
     def _create_custom_prompt(self) -> None:
-        name, ok = QInputDialog.getText(self, "新建自定义崩铁任务", "请输入新任务名称（例如：自动刷模拟宇宙饰品）：")
+        name, ok = QInputDialog.getText(self, "新建自定义任务", "输入任务名称（例如：刷模拟宇宙饰品）：")
         if not ok or not name.strip():
             return
         tid = f"custom_{int(time.time())}"
@@ -1273,7 +1273,7 @@ class StudioWindow(QMainWindow):
             id=tid,
             category="自定义",
             name=name.strip(),
-            short_desc="玩家自定义崩铁自动化任务提示词。",
+            short_desc="自定义任务提示词。",
             recommended_idle_ms=1600,
             prompt=(
                 f"【当前任务：{name.strip()}】\n\n"
@@ -1321,7 +1321,7 @@ class StudioWindow(QMainWindow):
             runtime_mode=self.config.engine.runtime_mode,
         )
         dlg = QDialog(self)
-        dlg.setWindowTitle(f"最终发送给 AI 的完整 System Prompt（约 {len(rendered)} 字）")
+        dlg.setWindowTitle(f"完整提示词预览（{len(rendered)} 字）")
         dlg.resize(860, 620)
         dlg.setStyleSheet(STUDIO_QSS)
         vl = QVBoxLayout(dlg)
@@ -1341,9 +1341,9 @@ class StudioWindow(QMainWindow):
         self.overlay.set_working(state == AgentState.RUNNING and not self.engine.is_browser_mode)
         if state == AgentState.IDLE:
             self.overlay.clear_all()
-        self.footer_status.setText(f"状态：{message}  ｜  全局急停热键：F12 / Ctrl+Shift+X")
+        self.footer_status.setText(f"{message}  |  紧急停止：F12 / Ctrl+Shift+X")
         self.pause_btn.setEnabled(state != AgentState.IDLE)
-        self.pause_btn.setText("▶ 继续" if state in (AgentState.PAUSED, AgentState.WAITING_USER) else "⏸ 暂停")
+        self.pause_btn.setText("继续" if state in (AgentState.PAUSED, AgentState.WAITING_USER) else "暂停")
 
     def _on_frame_captured(self, frame: CapturedFrame, is_game: bool) -> None:
         self._set_metric(self.m_cap, f"{frame.capture_ms:.1f} ms")
@@ -1369,22 +1369,22 @@ class StudioWindow(QMainWindow):
 
     def _on_partial_stream(self, thought: str, ril: str) -> None:
         short = thought.replace("\n", " ")[:120]
-        self.live_stream_lbl.setText(f"⚡ 流式输出：{short}  {ril}")
+        self.live_stream_lbl.setText(f"模型输出：{short}  {ril}")
         self.hud.update_live_stream(short, ril)
 
     def _on_turn_completed(self, rec: dict[str, Any]) -> None:
         self._set_metric(self.m_ttft, f"{rec['ttft_ms']:.0f} ms")
         self._set_metric(self.m_total, f"{rec['total_ms']:.0f} ms")
         self._set_metric(self.m_tok, f"{rec['cum_tokens']:,}")
-        self.footer_tokens.setText(f"累计消耗：{rec['cum_tokens']:,} Tokens")
+        self.footer_tokens.setText(f"已用 Token：{rec['cum_tokens']:,}")
         self.hud.update_live_stream(rec["thought"], rec["ril"], rec["ttft_ms"])
 
-        dry_tag = " [干跑]" if rec.get("dry_run") else ""
-        say_tag = f" | 玩家指令: {rec['user_say']}" if rec.get("user_say") else ""
+        dry_tag = " [试运行]" if rec.get("dry_run") else ""
+        say_tag = f" | 补充指令: {rec['user_say']}" if rec.get("user_say") else ""
         self._append_log(
             "STEP",
             f"#{rec['step']:02d} ({rec['ttft_ms']:.0f}/{rec['total_ms']:.0f}ms){dry_tag} "
-            f"{rec['thought']}  ➜  {rec['ril']}{say_tag}",
+            f"{rec['thought']}  ->  {rec['ril']}{say_tag}",
         )
 
     def _on_overlay_event(self, ev: OverlayEvent) -> None:
@@ -1403,12 +1403,12 @@ class StudioWindow(QMainWindow):
         self._append_log(level, msg)
 
     def _on_task_progress(self, idx: int, total: int, name: str) -> None:
-        self.footer_status.setText(f"正在执行 ({idx}/{total})：{name}")
+        self.footer_status.setText(f"正在运行 ({idx}/{total})：{name}")
         self.memory_view.clear()
-        self.mem_title_lbl.setText("🧠 长期滚动记忆摘要（边压缩边摘要 · 已压缩 0 轮）")
+        self.mem_title_lbl.setText("历史记忆摘要（已压缩 0 轮）")
 
     def _on_memory_updated(self, summary_text: str, compacted_count: int) -> None:
-        self.mem_title_lbl.setText(f"🧠 长期滚动记忆摘要（边压缩边摘要 · 已压缩 {compacted_count} 轮）")
+        self.mem_title_lbl.setText(f"历史记忆摘要（已压缩 {compacted_count} 轮）")
         self.memory_view.setPlainText(summary_text)
 
     def _append_log(self, level: str, msg: str) -> None:
@@ -1442,9 +1442,9 @@ class StudioWindow(QMainWindow):
         self._update_mode_badges()
         self._refresh_game_window_status()
         if mode == "browser_cloud":
-            self._append_log("INFO", "已切换至【内置云游戏浏览器模式】：不占本机鼠标、键盘和屏幕，无需管理员权限！")
+            self._append_log("INFO", "已切换为内置云游戏模式（后台运行，不占本机键鼠）。")
         else:
-            self._append_log("INFO", "已切换至【本地 PC 客户端模式】：将锁定本机 StarRail.exe 游戏窗口。")
+            self._append_log("INFO", "已切换为本地客户端模式（锁定 StarRail.exe 窗口）。")
 
     def _on_browser_status_changed(self, running: bool, summary: str) -> None:
         self._append_log("INFO" if running else "WARN", summary)
@@ -1453,11 +1453,11 @@ class StudioWindow(QMainWindow):
     def _update_mode_badges(self) -> None:
         is_browser = self.config.engine.runtime_mode == "browser_cloud"
         if is_browser:
-            self.admin_badge.setText("🌐 免提权 · 不占本机键鼠")
+            self.admin_badge.setText("无需管理员")
             self.admin_badge.setObjectName("BadgeInfo")
             self.admin_btn.setVisible(False)
         else:
-            self.admin_badge.setText("🛡 管理员已就绪" if is_admin() else "⚠ 非管理员模式")
+            self.admin_badge.setText("管理员权限" if is_admin() else "普通权限")
             self.admin_badge.setObjectName("BadgeOk" if is_admin() else "BadgeWarn")
             self.admin_btn.setVisible(not is_admin())
         self.admin_badge.style().unpolish(self.admin_badge)
@@ -1466,11 +1466,11 @@ class StudioWindow(QMainWindow):
     def _refresh_game_window_status(self) -> None:
         if self.config.engine.runtime_mode == "browser_cloud":
             if self.engine.browser_host.is_running:
-                bg = "后台挂机" if self.engine.browser_host.is_background else "前台窗口"
-                self.game_badge.setText(f"● 云浏览器已就绪 ({bg})")
+                bg = "后台" if self.engine.browser_host.is_background else "前台"
+                self.game_badge.setText(f"云游戏：运行中 ({bg})")
                 self.game_badge.setObjectName("BadgeOk")
             else:
-                self.game_badge.setText("○ 云浏览器待启动（点标签页启动）")
+                self.game_badge.setText("云游戏：未启动")
                 self.game_badge.setObjectName("BadgeWarn")
         else:
             rect = find_game_window(
@@ -1479,10 +1479,10 @@ class StudioWindow(QMainWindow):
             )
             if rect is not None:
                 status = "最小化" if rect.is_minimized else f"{rect.width}×{rect.height}"
-                self.game_badge.setText(f"● 已锁定：{rect.title} ({status})")
+                self.game_badge.setText(f"已锁定：{rect.title} ({status})")
                 self.game_badge.setObjectName("BadgeOk")
             else:
-                self.game_badge.setText("○ 未检测到《崩坏：星穹铁道》窗口")
+                self.game_badge.setText("未找到游戏窗口")
                 self.game_badge.setObjectName("BadgeWarn")
         self.game_badge.style().unpolish(self.game_badge)
         self.game_badge.style().polish(self.game_badge)
@@ -1491,9 +1491,9 @@ class StudioWindow(QMainWindow):
         self.config.engine.dry_run = checked
         self._append_log(
             "INFO",
-            "已切换为【干跑演练模式】：仅预览 AI 点击标注，不注入真实键鼠。"
+            "已开启试运行：仅标记点击位置，不执行真实键鼠操作。"
             if checked
-            else "已切换为【真实操控模式】：将向游戏窗口发送真实键鼠输入。",
+            else "已关闭试运行：恢复正常键鼠操作。",
         )
 
     def _toggle_hud(self) -> None:
@@ -1519,7 +1519,7 @@ class StudioWindow(QMainWindow):
         if relaunch_as_admin():
             QApplication.quit()
         else:
-            QMessageBox.warning(self, "提权失败", "无法请求 UAC 管理员权限，请右键使用「启动_管理员模式.bat」。")
+            QMessageBox.warning(self, "提权失败", "无法获取管理员权限，请右键桌面图标选择「以管理员身份运行」。")
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
         self._sync_ui_to_config()

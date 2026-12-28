@@ -5,4 +5,4 @@ and OpenAI Skydive, engineered for Windows and Honkai: Star Rail (崩坏：星�
 """
 
 __version__ = "1.0.0"
-__app_name__ = "星穹瞬行 · StarRail FlashCUA"
+__app_name__ = "星穹瞬行"

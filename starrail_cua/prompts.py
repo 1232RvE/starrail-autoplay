@@ -170,8 +170,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="auto_enter_game",
         category="日常",
-        name="自动进游 · 智能识别状态一键进入星铁大世界",
-        short_desc="从云游戏大厅/排队/用户协议/3步引导气泡/列车点击进入/加载读条/月卡弹窗一路自动点进大世界。",
+        name="自动进游",
+        short_desc="自动处理云游大厅、排队队列、协议弹窗、引导气泡、点击进入和月卡弹窗，直到进入大世界。",
         recommended_idle_ms=2000,
         prompt="""【当前任务：全自动状态识别并进入《崩坏：星穹铁道》大世界】
 
@@ -195,8 +195,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="daily_all",
         category="日常",
-        name="日常一条龙（委托+清体力+实训+邮件大月卡）",
-        short_desc="全自动完成每日委托派遣、清空开拓力、领满500每日实训星琼、领邮件与无名勋礼。",
+        name="日常一条龙",
+        short_desc="依次完成委托派遣、清开拓力、每日实训领奖、邮箱和无名勋礼。",
         recommended_idle_ms=2200,
         prompt="""【当前任务：崩坏：星穹铁道 · 每日一条龙全自动清理】
 
@@ -252,8 +252,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="daily_assignments",
         category="日常",
-        name="日常 · 委托一键收菜与重派",
-        short_desc="打开手机菜单「委托」，一键领取全部完成奖励并自动再次派遣。",
+        name="委托派遣",
+        short_desc="打开委托界面，领取已完成奖励并重新派遣。",
         recommended_idle_ms=1200,
         prompt="""【当前任务：领取每日委托奖励并重新派遣】
 
@@ -270,8 +270,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="daily_stamina",
         category="日常",
-        name="日常 · 自动清开拓力（刷本挂机）",
-        short_desc="按生存索引传送至指定副本，自动选波次/借支援/开自动战斗与二倍速循环清体力。",
+        name="清开拓力",
+        short_desc="按生存索引传送到指定副本，借支援并开自动战斗循环刷完体力。",
         recommended_idle_ms=2800,
         prompt="""【当前任务：清理当前开拓力（自动刷本）】
 
@@ -300,8 +300,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="daily_training_rewards",
         category="日常",
-        name="日常 · 每日实训领星琼 + 邮件 + 无名勋礼",
-        short_desc="领取每日实训活跃度与 500 点星琼宝箱，顺带清理邮件与大月卡免费奖励。",
+        name="实训 / 邮箱 / 勋礼",
+        short_desc="领取每日实训活跃度宝箱、邮件和无名勋礼免费奖励。",
         recommended_idle_ms=1400,
         prompt="""【当前任务：领取每日实训星琼、邮件与无名勋礼奖励】
 
@@ -321,8 +321,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="weekly_all",
         category="周常",
-        name="周常一条龙（差分宇宙+历战余响+逐光捡金）",
-        short_desc="按顺序处理差分宇宙周常积分、每周 3 次历战余响周本，以及逐光捡金红点领奖。",
+        name="周常一条龙",
+        short_desc="依次处理差分宇宙周积分、每周 3 次历战余响，以及逐光捡金领奖。",
         recommended_idle_ms=2600,
         prompt="""【当前任务：崩坏：星穹铁道 · 周常一条龙】
 
@@ -360,8 +360,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="weekly_currency_war",
         category="周常",
-        name="周常/常驻 · 货币战争（自走棋运营、羁绊、装备与领奖）",
-        short_desc="自动打《崩坏：星穹铁道》常驻自走棋「货币战争」：稳血吃利息、按攻略码或主流阵容拿牌合装并领星琼。",
+        name="货币战争",
+        short_desc="自动打常驻自走棋「货币战争」，按攻略码或主流阵容拿牌合装并领奖。",
         recommended_idle_ms=2000,
         prompt="""【当前任务：《崩坏：星穹铁道》常驻自走棋 · 货币战争全自动运营（截止 4.8 版本）】
 
@@ -405,8 +405,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="weekly_universe",
         category="周常",
-        name="周常 · 差分宇宙 / 模拟宇宙刷满周积分",
-        short_desc="自动进行周期演算/常规演算、智能挑选祝福与方程、自动战斗跑图并领取每周积分奖励。",
+        name="差分 / 模拟宇宙",
+        short_desc="自动刷差分宇宙周期演算或模拟宇宙，挑选祝福方程并领满每周积分。",
         recommended_idle_ms=2400,
         prompt="""【当前任务：差分宇宙 / 模拟宇宙 周常积分全自动推进】
 
@@ -432,8 +432,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="weekly_echo_of_war",
         category="周常",
-        name="周常 · 历战余响（每周 3 次周本）",
-        short_desc="自动前往「历战余响」打满本周 3 次周本奖励（每次 30 开拓力）。",
+        name="历战余响",
+        short_desc="前往历战余响打满本周 3 次周本。",
         recommended_idle_ms=2800,
         prompt="""【当前任务：完成每周 3 次「历战余响」周本】
 
@@ -456,8 +456,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="weekly_endgame_check",
         category="周常",
-        name="深渊 · 逐光捡金四大高难全自动攻坚与领奖（含异相仲裁，截止 4.8）",
-        short_desc="全自动处理忘却之庭(混沌回忆)、虚构叙事、末日幻影与异相仲裁(骑士关+王棋关)：先跳层再配队自动打并领星琼/干涉密钥。",
+        name="逐光捡金（四大深渊）",
+        short_desc="推进忘却之庭、虚构叙事、末日幻影和异相仲裁（先打骑士关再打王棋），打完领星琼和干涉密钥。",
         recommended_idle_ms=2600,
         prompt="""【当前任务：《崩坏：星穹铁道》深渊四大高难模式全自动攻坚与领奖（截止 4.8 版本）】
 
@@ -501,8 +501,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="story_main_quest",
         category="剧情",
-        name="过任务 · 全类型任务自动推进（开拓/续闻/同行/冒险，截止 4.8）",
-        short_desc="支持至 4.8 版本全流程过任务：自动接取/追踪/终末视界提前体验、跨星域传送、3D跑图、3.4+官方跳过与剧情战。",
+        name="自动过任务（适配 4.8）",
+        short_desc="推进开拓、续闻、同行和冒险任务，支持终末视界提前体验、跨星域传送、剧情跳过和剧情战。",
         recommended_idle_ms=1400,
         prompt="""【当前任务：《崩坏：星穹铁道》全自动过任务攻略（截止 4.8 版本「来自胶卷的旅客」）】
 
@@ -553,8 +553,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="story_dialogue_fast",
         category="剧情",
-        name="剧情 · 极速过对话 / 自动点选项（低耗省心）",
-        short_desc="专门处理当前正在进行的冗长对话与剧情选项，优先跳过/快进，遇到跑图或异常自动提醒。",
+        name="快速过对话",
+        short_desc="连续推进当前剧情对话与选项，有跳过优先点跳过，遇到跑图或异常会暂停提示。",
         recommended_idle_ms=900,
         prompt="""【当前任务：极速推进当前剧情对话】
 
@@ -572,8 +572,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="event_auto",
         category="活动",
-        name="活动 · 旅情事记限时活动（签到/双倍/主活动）",
-        short_desc="打开 F1 旅情事记，自动完成巡星之礼签到、双倍掉落活动，并辅助推进版本活动领星琼。",
+        name="限时活动（旅情事记）",
+        short_desc="打开 F1 旅情事记，领签到、清双倍次数并推进当期主活动。",
         recommended_idle_ms=1800,
         prompt="""【当前任务：崩坏：星穹铁道 · 版本限时活动全自动处理】
 
@@ -602,8 +602,8 @@ DEFAULT_TASKS: list[TaskPreset] = [
     TaskPreset(
         id="free_skydive",
         category="自由",
-        name="Skydive 自由实时指挥模式（随便说什么都照办）",
-        short_desc="类似 OpenAI Skydive & FlashCUA Live：自由输入任意自然语言任务，边看屏边实时语音/文字指挥。",
+        name="自由指令模式",
+        short_desc="按输入的自然语言要求自由操作，运行中可随时插话调整。",
         recommended_idle_ms=1300,
         prompt="""【当前任务：Skydive 自由实时 AI 操控模式】
 

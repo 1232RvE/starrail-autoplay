@@ -72,8 +72,8 @@ class InteractiveBrowserCanvas(QWidget):
         self._direct_control: bool = True
         self._drag_start: tuple[float, float] | None = None
         self._placeholder_text = (
-            "点击上方「▶ 启动应用内云游戏」即可在软件内直接运行《云·星穹铁道》\n\n"
-            "✦ 不弹外部浏览器窗口 · 不占本机鼠标键盘 · 支持直接在画面内点击/拖拽/打字 ✦"
+            "点击上方「启动云游戏」在窗口内打开《云·星穹铁道》\n\n"
+            "不弹出外部浏览器，不占用本机键鼠，可直接在画面中点击、拖拽和打字"
         )
         self.setMinimumSize(640, 360)
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
@@ -235,7 +235,7 @@ class InteractiveBrowserCanvas(QWidget):
             elif v.kind == "key":
                 alpha = int(240 * fade)
                 p.setFont(QFont("Consolas", 11, QFont.Weight.Bold))
-                txt = f"⌨ {v.label}"
+                txt = f"[{v.label}]"
                 bw = p.fontMetrics().horizontalAdvance(txt) + 28
                 box = QRectF(
                     target.center().x() - bw / 2,
@@ -352,16 +352,16 @@ class CloudBrowserPanel(QWidget):
         b1.setContentsMargins(10, 8, 10, 8)
         b1.setSpacing(8)
 
-        b1.addWidget(QLabel("云游戏网址："))
+        b1.addWidget(QLabel("网址："))
         self.url_edit = QLineEdit(default_url)
         self.url_edit.returnPressed.connect(self._navigate_now)
         b1.addWidget(self.url_edit, 1)
 
-        btn_hsr_cloud = QPushButton("《云·星穹铁道》官网")
+        btn_hsr_cloud = QPushButton("云·星穹铁道")
         btn_hsr_cloud.clicked.connect(self._preset_cloud_hsr)
         b1.addWidget(btn_hsr_cloud)
 
-        btn_go = QPushButton("前往")
+        btn_go = QPushButton("打开")
         btn_go.clicked.connect(self._navigate_now)
         b1.addWidget(btn_go)
 
@@ -374,30 +374,30 @@ class CloudBrowserPanel(QWidget):
         bar2 = QHBoxLayout()
         bar2.setSpacing(8)
 
-        self.start_btn = QPushButton("▶ 启动应用内云游戏")
+        self.start_btn = QPushButton("启动云游戏")
         self.start_btn.setObjectName("PrimaryBtn")
         self.start_btn.clicked.connect(lambda: self.launch_browser(headless=True))
         bar2.addWidget(self.start_btn)
 
-        self.stop_btn = QPushButton("⏹ 关闭引擎")
+        self.stop_btn = QPushButton("关闭")
         self.stop_btn.setObjectName("DangerBtn")
         self.stop_btn.setEnabled(False)
         self.stop_btn.clicked.connect(self.close_browser)
         bar2.addWidget(self.stop_btn)
 
-        self.mute_chk = QCheckBox("静音运行")
+        self.mute_chk = QCheckBox("静音")
         self.mute_chk.setChecked(self.browser.cfg.browser_mute_audio)
         bar2.addWidget(self.mute_chk)
 
-        self.direct_chk = QCheckBox("应用内画面直控（点击/拖拽/打字）")
+        self.direct_chk = QCheckBox("允许画面内直接操作（点击/拖拽/打字）")
         self.direct_chk.setChecked(True)
-        self.direct_chk.setToolTip("直接在下方内嵌画面中点击、拖拽和键盘输入控制《云·星穹铁道》，绝不弹出外部浏览器")
+        self.direct_chk.setToolTip("允许在下方画面中直接点击、拖拽和键盘输入来控制云游戏")
         self.direct_chk.toggled.connect(lambda v: self.canvas.set_direct_control(v))
         bar2.addWidget(self.direct_chk)
 
         bar2.addStretch(1)
 
-        self.state_pill = QLabel("○ 内置云游戏引擎未启动")
+        self.state_pill = QLabel("未启动")
         self.state_pill.setObjectName("BadgeWarn")
         bar2.addWidget(self.state_pill)
         root.addLayout(bar2)
@@ -412,9 +412,9 @@ class CloudBrowserPanel(QWidget):
 
         # Onboarding tip strip
         tip = QLabel(
-            "💡 纯应用内模式：① 点击「▶ 启动应用内云游戏」无弹窗启动内置内核加载《云·星穹铁道》 "
-            "→ ② 直接在上方内嵌画面中点击/打字完成首次米哈游登录（登录态持久保存在 browser_profile/） "
-            "→ ③ 切到任务中心启动日常/周常/4.8过任务/深渊/货币战争，全程不弹外部浏览器、不占本机键鼠！"
+            "使用步骤：1. 点「启动云游戏」加载网页版《云·星穹铁道》  "
+            "2. 直接在画面里登录米哈游账号（登录态会自动保存）  "
+            "3. 切到「任务」页启动自动任务。"
         )
         tip.setWordWrap(True)
         tip.setStyleSheet(
@@ -438,7 +438,7 @@ class CloudBrowserPanel(QWidget):
         if self.browser.is_running:
             return
         self.start_btn.setEnabled(False)
-        self.state_pill.setText("⏳ 正在无弹窗启动内置云游戏引擎…")
+        self.state_pill.setText("正在启动...")
         url = self.url_edit.text().strip() or DEFAULT_CLOUD_URL
         muted = self.mute_chk.isChecked()
 
@@ -459,7 +459,7 @@ class CloudBrowserPanel(QWidget):
 
         def _worker() -> None:
             self.browser.stop()
-            self._launch_finished.emit(False, "内置云游戏引擎已关闭")
+            self._launch_finished.emit(False, "已关闭")
 
         threading.Thread(target=_worker, daemon=True).start()
         self.canvas.clear_frame()
@@ -489,9 +489,9 @@ class CloudBrowserPanel(QWidget):
 
         threading.Thread(target=_worker, daemon=True).start()
         mode_txt = (
-            f"● 后台隐身挂机中 ({self.browser.channel_label}) · 不占键鼠"
+            f"后台运行 ({self.browser.channel_label})"
             if background
-            else f"● 前台显示中 ({self.browser.channel_label}) · 可手动登录"
+            else f"前台显示 ({self.browser.channel_label})"
         )
         self._refresh_pill(True, mode_txt)
 

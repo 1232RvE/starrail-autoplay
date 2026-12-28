@@ -401,6 +401,6 @@ class VlmSessionClient:
             )
             ms = (time.perf_counter() - t0) * 1000.0
             txt = (resp.choices[0].message.content or "").strip()
-            return True, f"连接成功！响应耗时 {ms:.0f} ms，模型回复：{txt}"
+            return True, f"连接正常（{ms:.0f} ms），返回：{txt}"
         except Exception as exc:
             return False, f"连接失败：{exc}"

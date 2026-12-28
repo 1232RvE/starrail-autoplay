@@ -125,7 +125,7 @@ class SkydiveHudWindow(QWidget):
         self.title_lbl.setStyleSheet("color: #F4D078; font-weight: 700; font-size: 13px;")
         top_row.addWidget(self.title_lbl)
 
-        self.status_lbl = QLabel("待命中 · 输入指令或从控制台启动任务")
+        self.status_lbl = QLabel("待机中")
         self.status_lbl.setStyleSheet("color: #C7D7F2; font-size: 12px;")
         top_row.addWidget(self.status_lbl, 1)
 
@@ -133,37 +133,37 @@ class SkydiveHudWindow(QWidget):
         self.latency_lbl.setStyleSheet("color: #7DD3FC; font-family: Consolas; font-size: 11px;")
         top_row.addWidget(self.latency_lbl)
 
-        self.pause_btn = QPushButton("⏸ 暂停")
+        self.pause_btn = QPushButton("暂停")
         self.pause_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.pause_btn.clicked.connect(self.pause_toggled.emit)
         top_row.addWidget(self.pause_btn)
 
-        self.stop_btn = QPushButton("⏹ 急停")
+        self.stop_btn = QPushButton("停止")
         self.stop_btn.setObjectName("StopBtn")
         self.stop_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.stop_btn.setToolTip("全局急停热键：F12 或 Ctrl+Shift+X")
+        self.stop_btn.setToolTip("紧急停止：F12 或 Ctrl+Shift+X")
         self.stop_btn.clicked.connect(self.stop_requested.emit)
         top_row.addWidget(self.stop_btn)
 
-        self.studio_btn = QPushButton("⚙ 面板")
+        self.studio_btn = QPushButton("主界面")
         self.studio_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.studio_btn.clicked.connect(self.studio_toggled.emit)
         top_row.addWidget(self.studio_btn)
 
         cap_layout.addLayout(top_row)
 
-        # Row 2: Skydive live steering bar
+        # Row 2: Live steering bar
         bot_row = QHBoxLayout()
         bot_row.setSpacing(8)
 
         self.input_box = QLineEdit()
         self.input_box.setPlaceholderText(
-            "✦ Skydive 实时指挥：输入指令按回车（如「帮我清完日常」「别打这只怪绕过去」「跳过这段对话」）"
+            "输入指令按回车（如：清完日常 / 绕过这只怪 / 跳过对话）"
         )
         self.input_box.returnPressed.connect(self._on_submit)
         bot_row.addWidget(self.input_box, 1)
 
-        self.send_btn = QPushButton("发送 ↵")
+        self.send_btn = QPushButton("发送")
         self.send_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.send_btn.clicked.connect(self._on_submit)
         bot_row.addWidget(self.send_btn)
@@ -227,7 +227,7 @@ class SkydiveHudWindow(QWidget):
         }
         self.orb.setStyleSheet(f"color: {colors.get(state, '#38BDF8')}; font-size: 14px;")
         self.status_lbl.setText(message[:68] + ("…" if len(message) > 68 else ""))
-        self.pause_btn.setText("▶ 继续" if state in (AgentState.PAUSED, AgentState.WAITING_USER) else "⏸ 暂停")
+        self.pause_btn.setText("继续" if state in (AgentState.PAUSED, AgentState.WAITING_USER) else "暂停")
         self.pause_btn.setEnabled(state != AgentState.IDLE)
         if state == AgentState.IDLE:
             self.chip.setVisible(False)
@@ -272,7 +272,7 @@ class SkydiveHudWindow(QWidget):
             }
             """
         )
-        self.chip.setText(f"❓ AI 请求决策：{question}（请直接在上方输入框回复后按回车继续）")
+        self.chip.setText(f"需要确认：{question}（请在上方输入回复后按回车）")
         self.chip.setVisible(True)
         self.adjustSize()
         self.input_box.setFocus()

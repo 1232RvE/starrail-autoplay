@@ -242,7 +242,7 @@ class IsolatedBrowserHost:
     ) -> tuple[bool, str]:
         """Launch persistent embedded Chromium/Edge engine (default: zero-window headless=new)."""
         if self.is_running:
-            return True, f"内置云游戏内核已在运行（{self._channel_label} · 应用内嵌入）"
+            return True, f"运行中 ({self._channel_label})"
 
         self._ready.clear()
         self._start_error = ""
@@ -259,8 +259,8 @@ class IsolatedBrowserHost:
         self._thread.start()
         self._ready.wait(timeout=25.0)
         if not self._is_running:
-            return False, self._start_error or "启动内置浏览器超时"
-        return True, f"内置云游戏引擎已就绪（{self._channel_label} · 零弹窗应用内控制）"
+            return False, self._start_error or "启动超时"
+        return True, f"运行中 ({self._channel_label})"
 
     def stop(self) -> None:
         """Gracefully shut down Playwright browser & actor thread."""

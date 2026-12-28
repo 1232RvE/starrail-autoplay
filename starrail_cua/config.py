@@ -61,68 +61,68 @@ def get_asset_path(rel_path: str) -> Path:
 # Ready-to-use presets for major VLM providers (OpenAI-compatible SSE streaming)
 PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
     "deepseek_official": {
-        "label": "DeepSeek 官方 API (deepseek-flash 原生视觉极速 · 推荐)",
+        "label": "DeepSeek 官方 (deepseek-flash)",
         "base_url": "https://api.deepseek.com/v1",
         "model": "deepseek-flash",
         "coord_mode": "pixels_720p",
         "reasoning_effort": "default",
-        "note": "官方直连极速（实测 ~1.5-2.2s/步，像素定位误差 1-2px），原生支持前缀缓存省流；深度复杂解谜可切 deepseek-v4-pro。",
+        "note": "官方直连，延迟低，支持前缀缓存；复杂解谜可改用 deepseek-v4-pro。",
     },
     "openai_compat": {
-        "label": "通用 OpenAI 兼容 / New-API 中转站",
+        "label": "OpenAI 兼容接口 / 中转站",
         "base_url": "http://127.0.0.1:3000/v1",
         "model": "gpt-4o",
         "coord_mode": "pixels_720p",
-        "note": "支持 New-API / One-API / 各类中转站，按需填写地址和视觉模型名。",
+        "note": "支持 New-API、One-API 等兼容端点，按需填写接口地址与模型名。",
     },
     "dashscope_qwen": {
-        "label": "通义千问 Qwen-VL (阿里云 DashScope)",
+        "label": "阿里云 DashScope (Qwen-VL)",
         "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
         "model": "qwen2.5-vl-72b-instruct",
         "coord_mode": "pixels_720p",
-        "note": "推荐 qwen2.5-vl-72b-instruct / qwen-vl-max / qwen3-vl-plus，中文游戏 UI 识别与坐标定位极强。",
+        "note": "常用模型：qwen2.5-vl-72b-instruct、qwen-vl-max、qwen3-vl-plus。",
     },
     "siliconflow": {
-        "label": "硅基流动 SiliconFlow (Qwen-VL / GLM-4V)",
+        "label": "硅基流动 SiliconFlow",
         "base_url": "https://api.siliconflow.cn/v1",
         "model": "Qwen/Qwen2.5-VL-72B-Instruct",
         "coord_mode": "pixels_720p",
-        "note": "国内直连速度快，性价比高，适合日常挂机。",
+        "note": "国内直连，可选 Qwen-VL、GLM-4V 等视觉模型。",
     },
     "openrouter": {
-        "label": "OpenRouter (Gemini / DeepSeek / GPT / Qwen)",
+        "label": "OpenRouter",
         "base_url": "https://openrouter.ai/api/v1",
         "model": "google/gemini-2.5-flash",
         "coord_mode": "grid_1000",
-        "note": "聚合多家顶尖多模态模型，gemini-2.5-flash 响应快且便宜，亦可切换 GPT / Qwen / DeepSeek。",
+        "note": "多模型聚合平台，常用 gemini-2.5-flash、gpt-4o、qwen-vl。",
     },
     "openai_official": {
-        "label": "OpenAI 官方 (GPT-4o / GPT-4.1)",
+        "label": "OpenAI 官方",
         "base_url": "https://api.openai.com/v1",
         "model": "gpt-4o",
         "coord_mode": "pixels_720p",
-        "note": "OpenAI 官方接口，需自备网络环境。",
+        "note": "OpenAI 官方接口（gpt-4o / gpt-4.1）。",
     },
     "gemini_compat": {
-        "label": "Google Gemini (OpenAI 兼容端点)",
+        "label": "Google Gemini (OpenAI 兼容)",
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
         "model": "gemini-2.5-flash",
         "coord_mode": "grid_1000",
-        "note": "Gemini 2.5 Flash / Pro 具备极佳视觉理解与低延迟，适合连续视觉决策。",
+        "note": "支持 Gemini 2.5 Flash / Pro，坐标系建议选 0..999 网格。",
     },
     "local_vllm": {
-        "label": "本地 vLLM / SGLang / FlashCUA 极速服务",
+        "label": "本地 vLLM / SGLang",
         "base_url": "http://127.0.0.1:8000/v1",
         "model": "Qwen/Qwen2.5-VL-7B-Instruct",
         "coord_mode": "pixels_720p",
-        "note": "类似 FlashCUA 的本地 GPU 极速部署，零 API 费用、延迟最低！",
+        "note": "本地 GPU 推理服务，无需填写 API Key。",
     },
     "local_ollama": {
-        "label": "本地 Ollama (Qwen2.5-VL / MiniCPM-V)",
+        "label": "本地 Ollama",
         "base_url": "http://127.0.0.1:11434/v1",
         "model": "qwen2.5vl:7b",
         "coord_mode": "pixels_720p",
-        "note": "本地 Ollama OpenAI 兼容端点，零费用隐私运行。",
+        "note": "本地 Ollama 兼容端点，无需填写 API Key。",
     },
 }
 
@@ -215,19 +215,19 @@ class EngineConfig:
 class TaskPreferences:
     """User-customizable parameters injected into HSR task prompts."""
 
-    stamina_target: str = "拟造花萼（金）或用户当前需要刷取的角色行迹/遗器副本（默认优先刷当前体力最高收益的拟造花萼/侵蚀隧洞）"
-    stamina_runs: str = "清空当前全部开拓力（保留后备开拓力不动，除非明确要求）"
+    stamina_target: str = "拟造花萼（金）或当前需要刷的行迹/遗器本"
+    stamina_runs: str = "清完当前开拓力（不动后备开拓力）"
     allow_use_fuel: bool = False
     allow_use_reserve_stamina: bool = False
     borrow_support: bool = True
-    support_preference: str = "优先借用高等级强力输出角色（如满级主C）"
-    story_mode: str = "极速推进模式（优先点击右上角跳过按钮；无跳过时高频推进对话，自动选择选项）"
-    universe_mode: str = "差分宇宙 · 周期演算（优先拿满每周积分奖励）"
-    echo_of_war_target: str = "最新解锁的历战余响周本（打满每周3次）"
-    currency_war_strategy: str = "优先使用已导入攻略码高亮推荐牌；无攻略码时走「3群攻/2银河学者过渡 → 阿格莱雅1雅1鞋(3昼之半神+3能量+反重力皮靴)」或贝洛伯格造物引擎"
-    abyss_strategy: str = "先快速通关跳低层，按弱点与环境自动配队推进混沌回忆/虚构叙事/末日幻影/异相仲裁（先打骑士关削弱王棋），打完一键领星琼与干涉密钥"
-    cloud_queue_policy: str = "优先点击「普通队列」（消耗免费时长，省星云币）；若普通队列未出现或无需排队则直接进入"
-    event_focus: str = "优先领取签到奖励、双倍活动次数，再推进当前版本限时主活动"
+    support_preference: str = "优先借高练度输出角色"
+    story_mode: str = "快速过剧情（有跳过直接点跳过，无跳过连点对话）"
+    universe_mode: str = "差分宇宙 · 周期演算（刷满周积分）"
+    echo_of_war_target: str = "最新历战余响（打满每周 3 次）"
+    currency_war_strategy: str = "优先按攻略码高亮拿牌；无攻略码走3群攻/2银河学者过渡转阿格莱雅(反重力皮靴)或贝洛伯格造物引擎"
+    abyss_strategy: str = "先跳低层再按弱点自动配队推进混沌回忆/虚构叙事/末日幻影/异相仲裁（先打骑士关再打王棋），打完领星琼和干涉密钥"
+    cloud_queue_policy: str = "优先选普通队列（用免费时长）；无需排队时直接进"
+    event_focus: str = "先领签到和双倍次数，再推当期主活动"
     custom_global_notes: str = ""
 
 

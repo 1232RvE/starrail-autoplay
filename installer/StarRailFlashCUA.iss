@@ -1,7 +1,7 @@
-﻿; Inno Setup 6 script for 星穹瞬行 · StarRail FlashCUA
-; License: MITNC (No Claude)
+﻿; Inno Setup 6 script for 星穹瞬行 (StarRail AutoPlay)
+; License: MITNC (MIT No Claude)
 
-#define MyAppName "星穹瞬行 StarRail FlashCUA"
+#define MyAppName "星穹瞬行"
 #define MyAppVersion "1.0.0"
 #define MyAppPublisher "1232RvE"
 #define MyAppURL "https://github.com/1232RvE/starrail-autoplay"
@@ -43,7 +43,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [CustomMessages]
 english.CreateDesktopIcon=Create a desktop shortcut (创建桌面快捷方式)
 english.LaunchAfterInstall=Launch {#MyAppName} now (立即启动星穹瞬行)
-english.AdditionalIcons=Additional shortcuts (附加快捷方式):
+english.AdditionalIcons=Additional shortcuts (快捷方式):
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
