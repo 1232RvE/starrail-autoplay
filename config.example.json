@@ -1,0 +1,61 @@
+{
+  "model": {
+    "provider_preset": "dashscope_qwen",
+    "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "api_key": "",
+    "model": "qwen2.5-vl-72b-instruct",
+    "temperature": 0.25,
+    "top_p": 0.9,
+    "max_tokens": 384,
+    "timeout_s": 45.0,
+    "stream": true,
+    "coord_mode": "pixels_720p",
+    "extra_headers_json": ""
+  },
+  "engine": {
+    "runtime_mode": "browser_cloud",
+    "cloud_url": "https://sr.mihoyo.com/cloud/",
+    "browser_start_background": false,
+    "browser_mute_audio": true,
+    "capture_width": 1280,
+    "capture_height": 720,
+    "thumb_width": 448,
+    "thumb_height": 256,
+    "jpeg_quality": 78,
+    "capture_mode": "game_window",
+    "loop_interval_ms": 350,
+    "idle_poll_ms": 1800,
+    "static_diff_threshold": 0.8,
+    "skip_static_frames": true,
+    "max_static_skips": 5,
+    "keep_full_frames": 1,
+    "keep_thumb_frames": 5,
+    "max_history_turns": 18,
+    "one_action_per_turn": true,
+    "dry_run": false,
+    "show_overlay": true,
+    "show_hud": true,
+    "exclude_from_capture": true,
+    "pause_on_mouse_move": true,
+    "mouse_takeover_px": 140,
+    "emergency_hotkey": "F12",
+    "save_session_logs": true,
+    "max_steps_per_task": 220
+  },
+  "hsr": {
+    "stamina_target": "拟造花萼（金）或侵蚀隧洞（按需修改为你的目标副本）",
+    "stamina_runs": "清空当前全部开拓力（不动后备开拓力）",
+    "allow_use_fuel": false,
+    "allow_use_reserve_stamina": false,
+    "borrow_support": true,
+    "support_preference": "优先借用满级强力输出角色",
+    "story_mode": "极速推进模式（优先点击右上角跳过按钮；无跳过时高频推进对话，自动选择选项）",
+    "universe_mode": "差分宇宙 · 周期演算（优先拿满每周积分奖励）",
+    "echo_of_war_target": "最新解锁的历战余响周本（打满每周3次）",
+    "event_focus": "优先领取签到奖励、双倍活动次数，再推进当前版本限时主活动",
+    "custom_global_notes": ""
+  },
+  "last_task_ids": [
+    "daily_all"
+  ]
+}
